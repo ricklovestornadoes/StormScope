@@ -50,7 +50,9 @@ input[type=range]{accent-color:#45b8ff;flex:1;min-width:100px}
 
 .time{font-size:12px;color:#b8c2cd;margin:10px 0}
 
-.legend{display:flex;align-items:center;gap:8px;font-size:11px;color:#c5ced8;margin-top:12px}
+.legend{display:flex;align-items:center;gap:8px;font-size:11px;
+
+color:#c5ced8;margin-top:12px}
 
 .gradient{height:9px;flex:1;border-radius:8px;
 
@@ -59,6 +61,12 @@ background:linear-gradient(90deg,#00baff,#00e45c,#eaff00,#ff9d00,#ed2525,#e000e8
 .small{font-size:11px;color:#aab4bf}
 
 #message{font-size:12px;color:#aab4bf;margin-top:9px}
+
+.alert-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;
+
+font-size:11px;color:#d3dbe4}
+
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
 
 </style>
 
@@ -104,7 +112,29 @@ background:linear-gradient(90deg,#00baff,#00e45c,#eaff00,#ff9d00,#ed2525,#e000e8
 
   <div class="legend"><span>LIGHT</span><div class="gradient"></div><span>HEAVY</span></div>
 
+  <div class="controls" style="margin-top:14px">
+
+   <strong>⚠ WEATHER ALERTS</strong>
+
+   <span class="small" id="alertCount">Loading alerts…</span>
+
+   <button id="refreshAlerts">↻ REFRESH</button>
+
+  </div>
+
+  <div class="alert-legend">
+
+   <span><i class="dot" style="background:#ef3434"></i>Extreme / Severe</span>
+
+   <span><i class="dot" style="background:#ff922e"></i>Moderate</span>
+
+   <span><i class="dot" style="background:#f5d442"></i>Minor</span>
+
+  </div>
+
   <div id="message">Preparing radar data…</div>
+
+  <div class="small">Radar: RainViewer · Alerts: National Weather Service</div>
 
  </section>
 
@@ -124,15 +154,21 @@ const map=new maplibregl.Map({
 
   sources:{
 
-   osm:{type:'raster',tiles:['https://a.tile.openstreetmap.org/{z}/{x}/{y}.png'],
+   osm:{type:'raster',
+
+    tiles:['https://a.tile.openstreetmap.org/{z}/{x}/{y}.png'],
 
     tileSize:256,attribution:'© OpenStreetMap'}
 
   },
 
-  layers:[{id:'base',type:'raster',source:'osm',
+  layers:[{
 
-   paint:{'raster-saturation':-0.65,'raster-brightness-max':0.75}}]
+   id:'base',type:'raster',source:'osm',
+
+   paint:{'raster-saturation':-0.65,'raster-brightness-max':0.75}
+
+  }]
 
  },
 
@@ -155,6 +191,194 @@ const status=document.getElementById('status');
 const message=document.getElementById('message');
 
 const opacity=document.getElementById('opacity');
+
+const alertCount=document.getElementById('alertCount');
+
+const emptyAlerts={type:'FeatureCollection',features:[]};
+
+function alertColor(){
+
+ return [
+
+  'match',['get','severity'],
+
+  'Extreme','#ef3434',
+
+  'Severe','#ef3434',
+
+  'Moderate','#ff922e',
+
+  'Minor','#f5d442',
+
+  'Unknown','#aab4bf',
+
+  '#aab4bf'
+
+ ];
+
+}
+
+function setupAlerts(){
+
+ map.addSource('weather-alerts',{
+
+  type:'geojson',
+
+  data:emptyAlerts
+
+ });
+
+ map.addLayer({
+
+  id:'alerts-fill',
+
+  type:'fill',
+
+  source:'weather-alerts',
+
+  paint:{
+
+   'fill-color':alertColor(),
+
+   'fill-opacity':0.25
+
+  }
+
+ });
+
+ map.addLayer({
+
+  id:'alerts-outline',
+
+  type:'line',
+
+  source:'weather-alerts',
+
+  paint:{
+
+   'line-color':alertColor(),
+
+   'line-width':2,
+
+   'line-opacity':0.95
+
+  }
+
+ });
+
+ map.on('click','alerts-fill',(e)=>{
+
+  if(!e.features||!e.features.length)return;
+
+  const p=e.features[0].properties||{};
+
+  const box=document.createElement('div');
+
+  box.style.maxWidth='270px';
+
+  box.style.color='#202830';
+
+  box.style.fontFamily='Arial,sans-serif';
+
+  function addText(tag,value,bold){
+
+   if(!value)return;
+
+   const el=document.createElement(tag);
+
+   el.textContent=value;
+
+   if(bold)el.style.fontWeight='bold';
+
+   el.style.margin='5px 0';
+
+   box.appendChild(el);
+
+  }
+
+  addText('h3',p.event||'Weather Alert',true);
+
+  addText('p','Severity: '+(p.severity||'Unknown'));
+
+  addText('p','Area: '+(p.areaDesc||'Not provided'));
+
+  addText('p',p.headline);
+
+  addText('p',p.description);
+
+  addText('p',p.instruction);
+
+  if(p.expires){
+
+   addText('p','Expires: '+new Date(p.expires).toLocaleString());
+
+  }
+
+  addText('small',p.senderName);
+
+  new maplibregl.Popup({maxWidth:'300px'})
+
+   .setLngLat(e.lngLat).setDOMContent(box).addTo(map);
+
+ });
+
+ map.on('mouseenter','alerts-fill',()=>{
+
+  map.getCanvas().style.cursor='pointer';
+
+ });
+
+ map.on('mouseleave','alerts-fill',()=>{
+
+  map.getCanvas().style.cursor='';
+
+ });
+
+}
+
+async function loadAlerts(){
+
+ alertCount.textContent='Updating…';
+
+ try{
+
+  const response=await fetch(
+
+   'https://api.weather.gov/alerts/active?status=actual',
+
+   {headers:{'Accept':'application/geo+json'}}
+
+  );
+
+  if(!response.ok)throw new Error('NWS service unavailable');
+
+  const data=await response.json();
+
+  const features=(data.features||[]).filter(f=>
+
+   f.geometry&&f.geometry.type
+
+  );
+
+  map.getSource('weather-alerts').setData({
+
+   type:'FeatureCollection',
+
+   features:features
+
+  });
+
+  alertCount.textContent=features.length+' active alerts';
+
+ }catch(error){
+
+  alertCount.textContent='Alerts unavailable';
+
+  console.error('Weather alert error:',error);
+
+ }
+
+}
 
 function updateTime(){
 
@@ -226,7 +450,7 @@ function showFrame(i){
 
   }
 
- });
+ },'alerts-fill');
 
  let finished=false;
 
@@ -244,11 +468,17 @@ function showFrame(i){
 
   if(thisVersion!==version){
 
-   map.removeLayer(layerId);map.removeSource(sourceId);return;
+   map.removeLayer(layerId);
+
+   map.removeSource(sourceId);
+
+   return;
 
   }
 
-  map.setPaintProperty(layerId,'raster-opacity',Number(opacity.value)/100);
+  map.setPaintProperty(layerId,'raster-opacity',
+
+   Number(opacity.value)/100);
 
   activeLayer={sourceId,layerId};
 
@@ -288,7 +518,11 @@ async function loadRadar(){
 
   status.textContent='CONNECTING';
 
-  const response=await fetch('https://api.rainviewer.com/public/weather-maps.json');
+  const response=await fetch(
+
+   'https://api.rainviewer.com/public/weather-maps.json'
+
+  );
 
   if(!response.ok)throw new Error('Radar service unavailable');
 
@@ -302,7 +536,7 @@ async function loadRadar(){
 
   status.textContent='ONLINE';
 
-  message.textContent='Radar data provided by RainViewer';
+  message.textContent='Radar and alert systems ready';
 
   showFrame(index);
 
@@ -310,7 +544,7 @@ async function loadRadar(){
 
   status.textContent='OFFLINE';
 
-  message.textContent='Could not load radar. Check your internet connection and try again.';
+  message.textContent='Could not load radar. Check your internet connection.';
 
   console.error(error);
 
@@ -344,19 +578,33 @@ document.getElementById('forward').addEventListener('click',()=>{
 
 });
 
+document.getElementById('refreshAlerts').addEventListener('click',loadAlerts);
+
 opacity.addEventListener('input',()=>{
 
  document.getElementById('opacityValue').textContent=opacity.value+'%';
 
  if(activeLayer&&map.getLayer(activeLayer.layerId)){
 
-  map.setPaintProperty(activeLayer.layerId,'raster-opacity',Number(opacity.value)/100);
+  map.setPaintProperty(activeLayer.layerId,'raster-opacity',
+
+   Number(opacity.value)/100);
 
  }
 
 });
 
-map.on('load',loadRadar);
+map.on('load',()=>{
+
+ setupAlerts();
+
+ loadRadar();
+
+ loadAlerts();
+
+ setInterval(loadAlerts,120000);
+
+});
 
 </script>
 
