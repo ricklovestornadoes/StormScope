@@ -1,294 +1,365 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StormScope</title>
 
-<link rel="stylesheet"
-href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>StormScope Radar</title>
+
+<link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet">
 
 <style>
-* { box-sizing: border-box; }
 
-body {
-  margin: 0;
-  background: #08111f;
-  color: white;
-  font-family: Arial, sans-serif;
-}
+*{box-sizing:border-box}
 
-header {
-  padding: 20px;
-  background: #102744;
-  font-size: 25px;
-  font-weight: bold;
-}
+body{margin:0;background:#252a30;color:#f1f4f7;font-family:Arial,sans-serif}
 
-header span { color: #ffd34d; }
+header{height:64px;background:#30363d;display:flex;align-items:center;
 
-.search {
-  display: flex;
-  padding: 12px;
-  gap: 8px;
-}
+justify-content:space-between;padding:0 16px;border-bottom:1px solid #454c55}
 
-input {
-  flex: 1;
-  min-width: 0;
-  padding: 12px;
-  border-radius: 10px;
-  border: 1px solid #40536b;
-  background: #17283d;
-  color: white;
-}
+.brand{font-size:21px;font-weight:800;letter-spacing:1px}
 
-button {
-  padding: 12px;
-  border: 0;
-  border-radius: 10px;
-  background: #1768b7;
-  color: white;
-  font-weight: bold;
-}
+.brand span{color:#55b8ff}
 
-#map {
-  height: 65vh;
-  min-height: 350px;
-  width: 100%;
-}
+.status{font-size:11px;color:#9da8b5}
 
-.panel {
-  padding: 16px;
-  background: #101d2e;
-}
+main{height:calc(100dvh - 64px);display:flex;flex-direction:column}
 
-.controls {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-}
+#map{flex:1;min-height:200px}
 
-#timeline {
-  width: 100%;
-  margin-top: 18px;
-}
+.panel{background:#30363d;padding:14px 16px;border-top:1px solid #454c55}
 
-#status {
-  color: #a9bfd8;
-  font-size: 13px;
-  margin-top: 12px;
-}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+button{background:#414a55;color:white;border:1px solid #596574;
+
+border-radius:8px;padding:10px 15px;font-size:14px;font-weight:700}
+
+button.primary{background:#147fc1;border-color:#2498dc}
+
+button:active{opacity:.7}
+
+input[type=range]{accent-color:#45b8ff;flex:1;min-width:100px}
+
+.time{font-size:12px;color:#b8c2cd;margin:10px 0}
+
+.legend{display:flex;align-items:center;gap:8px;font-size:11px;color:#c5ced8;margin-top:12px}
+
+.gradient{height:9px;flex:1;border-radius:8px;
+
+background:linear-gradient(90deg,#00baff,#00e45c,#eaff00,#ff9d00,#ed2525,#e000e8)}
+
+.small{font-size:11px;color:#aab4bf}
+
+#message{font-size:12px;color:#aab4bf;margin-top:9px}
+
 </style>
+
 </head>
 
 <body>
 
 <header>
-⚡ StormScope
-<div style="font-size:12px;font-weight:normal">
-WORLDWIDE WEATHER RADAR
-</div>
+
+ <div class="brand">STORM<span>SCOPE</span></div>
+
+ <div class="status">LIVE RADAR • <span id="status">LOADING</span></div>
+
 </header>
 
-<div class="search">
-<input id="city" placeholder="Search city or country">
-<button onclick="searchCity()">Search</button>
-<button onclick="locate()">📍</button>
-</div>
+<main>
 
-<div id="map"></div>
+ <div id="map"></div>
 
-<div class="panel">
-<h3>🌧️ Live Weather Radar</h3>
+ <section class="panel">
 
-<div class="controls">
-<button onclick="togglePlay()" id="play">▶ Play</button>
-<button onclick="previous()">◀</button>
-<button onclick="next()">▶</button>
-<button onclick="loadRadar()">↻ Refresh</button>
-</div>
+  <div class="controls">
 
-<input type="range" id="timeline"
-min="0" max="0" value="0">
+   <button class="primary" id="play">▶ PLAY</button>
 
-<p id="frameTime">Loading radar...</p>
+   <button id="back">−15 MIN</button>
 
-<label>Radar opacity</label>
-<input type="range" id="opacity"
-min="0" max="100" value="75">
+   <button id="forward">+15 MIN</button>
 
-<p id="status">Connecting to radar...</p>
-</div>
+  </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <div class="time" id="time">Loading radar frames…</div>
+
+  <div class="controls">
+
+   <span class="small">RADAR OPACITY</span>
+
+   <input id="opacity" type="range" min="0" max="100" value="75">
+
+   <span id="opacityValue" class="small">75%</span>
+
+  </div>
+
+  <div class="legend"><span>LIGHT</span><div class="gradient"></div><span>HEAVY</span></div>
+
+  <div id="message">Preparing radar data…</div>
+
+ </section>
+
+</main>
+
+<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
 
 <script>
-const map = L.map('map').setView([20, 0], 2);
 
-L.tileLayer(
-  'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-  {
-    attribution: '© OpenStreetMap'
+const map=new maplibregl.Map({
+
+ container:'map',
+
+ style:{
+
+  version:8,
+
+  sources:{
+
+   osm:{type:'raster',tiles:['https://a.tile.openstreetmap.org/{z}/{x}/{y}.png'],
+
+    tileSize:256,attribution:'© OpenStreetMap'}
+
+  },
+
+  layers:[{id:'base',type:'raster',source:'osm',
+
+   paint:{'raster-saturation':-0.65,'raster-brightness-max':0.75}}]
+
+ },
+
+ center:[-98.5,39.5],zoom:4
+
+});
+
+map.addControl(new maplibregl.NavigationControl(),'top-right');
+
+let frames=[],index=0,playing=false,timer=null;
+
+let activeLayer=null,version=0;
+
+const playBtn=document.getElementById('play');
+
+const timeLabel=document.getElementById('time');
+
+const status=document.getElementById('status');
+
+const message=document.getElementById('message');
+
+const opacity=document.getElementById('opacity');
+
+function updateTime(){
+
+ if(!frames.length)return;
+
+ const f=frames[index];
+
+ timeLabel.textContent=new Date(f.time*1000).toLocaleString([],{
+
+  weekday:'short',hour:'numeric',minute:'2-digit'
+
+ });
+
+}
+
+function stop(){
+
+ playing=false;
+
+ clearInterval(timer);
+
+ playBtn.textContent='▶ PLAY';
+
+}
+
+function showFrame(i){
+
+ if(!frames.length||!map.isStyleLoaded())return;
+
+ index=(i+frames.length)%frames.length;
+
+ updateTime();
+
+ const thisVersion=++version;
+
+ const frame=frames[index];
+
+ const sourceId='radar-source-'+thisVersion;
+
+ const layerId='radar-layer-'+thisVersion;
+
+ const old=activeLayer;
+
+ const tileUrl='https://tilecache.rainviewer.com'+frame.path+
+
+  '/256/{z}/{x}/{y}/2/1_1.png';
+
+ map.addSource(sourceId,{
+
+  type:'raster',tiles:[tileUrl],tileSize:256,
+
+  minzoom:0,maxzoom:12
+
+ });
+
+ map.addLayer({
+
+  id:layerId,type:'raster',source:sourceId,
+
+  paint:{
+
+   'raster-opacity':0,
+
+   'raster-resampling':'linear',
+
+   'raster-fade-duration':250,
+
+   'raster-opacity-transition':{duration:350}
+
   }
-).addTo(map);
 
-let frames = [];
-let current = 0;
-let radar = null;
-let host = '';
-let playing = false;
-let timer = null;
+ });
 
-async function loadRadar() {
-  stop();
+ let finished=false;
 
-  document.getElementById('status').textContent =
-    'Loading worldwide radar...';
+ const finish=()=>{
 
-  try {
-    const response = await fetch(
-      'https://api.rainviewer.com/public/weather-maps.json',
-      { cache: 'no-store' }
-    );
+  if(finished)return;
 
-    if (!response.ok) throw new Error('Radar service unavailable');
+  if(!map.getSource(sourceId))return;
 
-    const data = await response.json();
+  if(!map.isSourceLoaded(sourceId))return;
 
-    host = data.host;
-    frames = data.radar.past || [];
+  finished=true;
 
-    if (!frames.length) throw new Error('No radar frames available');
+  map.off('sourcedata',check);
 
-    const slider = document.getElementById('timeline');
-    slider.max = frames.length - 1;
-    slider.disabled = false;
+  if(thisVersion!==version){
 
-    showFrame(frames.length - 1);
+   map.removeLayer(layerId);map.removeSource(sourceId);return;
 
-    document.getElementById('status').textContent =
-      'Radar loaded! Showing available precipitation data.';
-  } catch (error) {
-    document.getElementById('status').textContent =
-      'Radar unavailable. Please try refreshing.';
-  }
-}
-
-function showFrame(index) {
-  if (!frames.length) return;
-
-  current = Math.max(0, Math.min(index, frames.length - 1));
-
-  if (radar) map.removeLayer(radar);
-
-  const frame = frames[current];
-
-  const url =
-    `${host}${frame.path}/256/{z}/{x}/{y}/2/1_0.png`;
-
-  radar = L.tileLayer(url, {
-    opacity: Number(document.getElementById('opacity').value) / 100,
-    maxZoom: 7,
-    zIndex: 500
-  }).addTo(map);
-
-  document.getElementById('timeline').value = current;
-
-  document.getElementById('frameTime').textContent =
-    new Date(frame.time * 1000).toLocaleString();
-
-}
-
-function togglePlay() {
-  if (!frames.length) return;
-
-  if (playing) {
-    stop();
-    return;
   }
 
-  if (current >= frames.length - 1) showFrame(0);
+  map.setPaintProperty(layerId,'raster-opacity',Number(opacity.value)/100);
 
-  playing = true;
-  document.getElementById('play').textContent = 'Ⅱ Pause';
+  activeLayer={sourceId,layerId};
 
-  timer = setInterval(() => {
-    if (current >= frames.length - 1) {
-      stop();
-    } else {
-      showFrame(current + 1);
-    }
-  }, 900);
-}
+  if(old&&map.getLayer(old.layerId)){
 
-function stop() {
-  playing = false;
-  clearInterval(timer);
-  document.getElementById('play').textContent = '▶ Play';
-}
+   setTimeout(()=>{
 
-function next() {
-  stop();
-  showFrame(current + 1);
-}
+    if(map.getLayer(old.layerId))map.removeLayer(old.layerId);
 
-function previous() {
-  stop();
-  showFrame(current - 1);
-}
+    if(map.getSource(old.sourceId))map.removeSource(old.sourceId);
 
-document.getElementById('timeline').oninput = e => {
-  stop();
-  showFrame(Number(e.target.value));
-};
+   },450);
 
-document.getElementById('opacity').oninput = e => {
-  if (radar) radar.setOpacity(Number(e.target.value) / 100);
-};
-
-async function searchCity() {
-  const city = document.getElementById('city').value.trim();
-  if (!city) return;
-
-  try {
-    const response = await fetch(
-      'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' +
-      encodeURIComponent(city)
-    );
-
-    const results = await response.json();
-
-    if (!results.length) {
-      alert('Location not found');
-      return;
-    }
-
-    map.setView([
-      Number(results[0].lat),
-      Number(results[0].lon)
-    ], 7);
-
-  } catch {
-    alert('Search unavailable. Try again.');
   }
+
+  message.textContent='Radar imagery loaded';
+
+ };
+
+ const check=(e)=>{
+
+  if(e.sourceId===sourceId)finish();
+
+ };
+
+ map.on('sourcedata',check);
+
+ map.once('idle',finish);
+
+ setTimeout(finish,5000);
+
 }
 
-function locate() {
-  if (!navigator.geolocation) return;
+async function loadRadar(){
 
-  navigator.geolocation.getCurrentPosition(position => {
-    map.setView([
-      position.coords.latitude,
-      position.coords.longitude
-    ], 7);
-  });
+ try{
+
+  status.textContent='CONNECTING';
+
+  const response=await fetch('https://api.rainviewer.com/public/weather-maps.json');
+
+  if(!response.ok)throw new Error('Radar service unavailable');
+
+  const data=await response.json();
+
+  frames=[...(data.radar.past||[]),...(data.radar.nowcast||[])];
+
+  if(!frames.length)throw new Error('No radar frames available');
+
+  index=Math.max(0,(data.radar.past||[]).length-1);
+
+  status.textContent='ONLINE';
+
+  message.textContent='Radar data provided by RainViewer';
+
+  showFrame(index);
+
+ }catch(error){
+
+  status.textContent='OFFLINE';
+
+  message.textContent='Could not load radar. Check your internet connection and try again.';
+
+  console.error(error);
+
+ }
+
 }
 
-loadRadar();
+playBtn.addEventListener('click',()=>{
+
+ if(playing){stop();return;}
+
+ if(!frames.length)return;
+
+ playing=true;
+
+ playBtn.textContent='Ⅱ PAUSE';
+
+ timer=setInterval(()=>showFrame(index+1),900);
+
+});
+
+document.getElementById('back').addEventListener('click',()=>{
+
+ stop();showFrame(index-1);
+
+});
+
+document.getElementById('forward').addEventListener('click',()=>{
+
+ stop();showFrame(index+1);
+
+});
+
+opacity.addEventListener('input',()=>{
+
+ document.getElementById('opacityValue').textContent=opacity.value+'%';
+
+ if(activeLayer&&map.getLayer(activeLayer.layerId)){
+
+  map.setPaintProperty(activeLayer.layerId,'raster-opacity',Number(opacity.value)/100);
+
+ }
+
+});
+
+map.on('load',loadRadar);
+
 </script>
 
 </body>
+
 </html>
