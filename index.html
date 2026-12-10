@@ -3,824 +3,841 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StormScope</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#10151c">
+<title>StormScope | Professional Radar</title>
+
 <link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+
 <style>
 :root {
-  --bg:#080e18;
-  --surface:#111c2b;
-  --surface2:#17263a;
-  --border:#253b52;
-  --cyan:#40dfff;
-  --blue:#438dff;
-  --text:#edf6ff;
-  --muted:#8ca2b9;
-  --green:#4be5a4;
-  --red:#ff647d;
+  --bg:#0b1016;
+  --panel:#151d27;
+  --panel2:#1b2632;
+  --line:#2b3948;
+  --text:#edf3f8;
+  --muted:#8e9eae;
+  --green:#48d597;
+  --yellow:#f3c94e;
+  --red:#f15b5b;
+  --blue:#4da3ff;
 }
 * {box-sizing:border-box}
 body {
   margin:0;
   background:var(--bg);
   color:var(--text);
-  font-family:Arial,Helvetica,sans-serif;
-}
-header {
-  height:76px;
-  display:flex;
-  align-items:center;
-  padding:0 22px;
-  background:linear-gradient(110deg,#101e30,#0b1421);
-  border-bottom:1px solid var(--border);
-  box-shadow:0 5px 25px #0005;
-}
-.logo {
-  width:43px;height:43px;
-  display:grid;place-items:center;
-  border:1px solid #287b9e;
-  border-radius:13px;
-  background:linear-gradient(145deg,#174b6b,#10243a);
-  color:var(--cyan);
-  font-size:25px;
-  margin-right:12px;
-  box-shadow:0 0 20px #25cfff24;
-}
-.brand h1 {
-  margin:0;
-  font-size:21px;
-  letter-spacing:3px;
-  font-weight:800;
-}
-.brand small {
-  display:block;
-  color:var(--muted);
-  font-size:9px;
-  letter-spacing:2px;
-  margin-top:4px;
-}
-main {
-  max-width:1600px;
-  margin:auto;
-  padding:17px;
-}
-.section-heading {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  margin:2px 2px 12px;
-}
-.section-heading h2 {
-  font-size:13px;
-  letter-spacing:1.5px;
-  margin:0;
-}
-.section-heading p {
-  margin:4px 0 0;
-  font-size:10px;
-  color:var(--muted);
-}
-.live {
-  color:var(--green);
-  font-size:10px;
-  letter-spacing:1px;
-  display:flex;
-  align-items:center;
-  gap:7px;
-}
-.dot {
-  width:8px;height:8px;
-  border-radius:50%;
-  background:var(--green);
-  box-shadow:0 0 12px var(--green);
-}
-.map-card {
-  background:#0c1725;
-  border:1px solid #2b465f;
-  border-radius:17px;
-  padding:9px;
-  box-shadow:0 10px 35px #0005,0 0 24px #168dff0c;
-}
-.map-wrap {
-  height:min(68vh,690px);
-  min-height:390px;
-  position:relative;
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   overflow:hidden;
-  border-radius:11px;
-  background:#101b2a;
-}
-#map {position:absolute;inset:0}
-.map-chip {
-  position:absolute;
-  z-index:2;
-  pointer-events:none;
-  background:#091522e8;
-  border:1px solid #38536c;
-  border-radius:9px;
-  padding:10px 12px;
-  font-size:10px;
-  backdrop-filter:blur(8px);
-}
-.map-chip.top-left {top:13px;left:13px}
-.map-chip.top-right {top:13px;right:13px}
-.map-chip.bottom-left {bottom:13px;left:13px}
-.chip-title {
-  color:var(--cyan);
-  font-weight:bold;
-  letter-spacing:1.2px;
-}
-.chip-sub {color:#a8bbcf;margin-top:5px}
-.legend {
-  display:flex;align-items:center;gap:7px;
-  margin-top:8px;color:#b5c8da;font-size:9px;
-}
-.legend-bar {
-  height:7px;width:100px;border-radius:8px;
-  background:linear-gradient(90deg,#00a6ff,#00e65c,#eaff00,#ff9b00,#ff263b,#d000ff);
-}
-.map-actions {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:8px;
-  flex-wrap:wrap;
-  padding:10px 3px 2px;
 }
 button {
-  border:1px solid #2c4a65;
-  background:#172a40;
+  border:1px solid var(--line);
+  background:var(--panel2);
   color:var(--text);
+  border-radius:9px;
   padding:10px 13px;
-  border-radius:9px;
-  font-weight:bold;
-  font-size:11px;
+  font-weight:650;
   cursor:pointer;
-  transition:background .2s,border-color .2s;
+  font-size:13px;
+  transition:background .2s,border-color .2s,transform .2s;
 }
-button:hover {
-  background:#204363;
-  border-color:var(--cyan);
-}
-button.primary {
-  background:linear-gradient(120deg,#087da8,#2757a5);
-  border-color:#35bfe9;
-}
-button:disabled {opacity:.5}
-.button-group {display:flex;gap:7px;flex-wrap:wrap}
-.bottom-section {margin-top:20px}
-.section-label {
-  font-size:11px;
-  color:var(--cyan);
-  letter-spacing:1.7px;
-  font-weight:bold;
-  margin:0 2px 11px;
-}
-.dashboard {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:12px;
-}
-.card {
-  background:linear-gradient(145deg,#142337,#0e1928);
-  border:1px solid var(--border);
-  border-radius:13px;
-  padding:16px;
-  min-width:0;
-  box-shadow:0 7px 20px #0002;
-}
-.card.wide {grid-column:span 2}
-.card.full {grid-column:1/-1}
-.card-title {
-  color:var(--muted);
-  font-size:10px;
-  letter-spacing:1.4px;
-  font-weight:bold;
-  margin-bottom:13px;
-}
-.big-value {
-  font-size:21px;
-  font-weight:bold;
-}
-.sub-value {
-  color:var(--muted);
-  font-size:11px;
-  margin-top:5px;
-}
-.stat-row {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:8px;
-  padding:9px 0;
-  border-bottom:1px solid #ffffff0c;
-  font-size:11px;
-}
-.stat-row:last-child {border:0}
-.value {color:var(--cyan);font-weight:bold;text-align:right}
-.green {color:var(--green)}
-.red {color:var(--red)}
-.control-row {
+button:active {transform:scale(.97)}
+button:hover {border-color:#60758b}
+button:disabled {opacity:.4;cursor:not-allowed}
+.topbar {
+  height:62px;
+  background:#111923;
+  border-bottom:1px solid var(--line);
   display:flex;
   align-items:center;
-  gap:8px;
-  margin:12px 0;
-}
-.control-row button.primary {flex:1}
-input[type=range] {
-  width:100%;
-  accent-color:var(--cyan);
-  cursor:pointer;
-}
-.range-labels {
-  display:flex;
   justify-content:space-between;
-  color:var(--muted);
-  font-size:9px;
-  margin-top:4px;
+  padding:0 15px;
+  position:relative;
+  z-index:5;
 }
-.alert-list {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:9px;
-  max-height:310px;
-  overflow:auto;
+.brand {display:flex;align-items:center;gap:10px}
+.brand-icon {
+  width:35px;height:35px;border-radius:10px;
+  background:linear-gradient(145deg,#32b8a1,#2673a9);
+  display:grid;place-items:center;font-size:19px;
 }
-.alert-item {
-  border:1px solid #31445a;
-  border-left:3px solid var(--red);
-  background:#ffffff07;
-  border-radius:8px;
-  padding:11px;
-  cursor:pointer;
+.brand-name {font-size:17px;font-weight:850;letter-spacing:.8px}
+.brand-sub {font-size:9px;color:var(--muted);letter-spacing:2px}
+.top-status {display:flex;align-items:center;gap:12px}
+.live {
+  color:var(--green);font-size:10px;font-weight:800;
+  letter-spacing:1.2px;display:flex;align-items:center;gap:6px;
 }
-.alert-item:hover {background:#ffffff10}
-.alert-item strong {
-  display:block;
-  font-size:11px;
-  margin-bottom:6px;
+.live-dot {width:7px;height:7px;background:var(--green);border-radius:50%}
+.clock {font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.main {height:calc(100dvh - 62px);position:relative}
+#map {position:absolute;inset:0;background:#18232d}
+.map-vignette {
+  position:absolute;inset:0;pointer-events:none;z-index:1;
+  box-shadow:inset 0 0 100px #080d1670;
 }
-.alert-item span {
-  color:var(--muted);
-  font-size:10px;
+.map-label {
+  position:absolute;top:13px;left:13px;z-index:2;
+  background:#101923eF;border:1px solid var(--line);
+  border-radius:9px;padding:9px 12px;
+  font-size:11px;line-height:1.6;
+  box-shadow:0 5px 20px #0005;
 }
-.no-alerts {color:var(--green);font-size:12px}
-.network-grid {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:9px;
+.map-label strong {display:block;font-size:12px}
+.map-label span {color:var(--muted)}
+.map-actions {
+  position:absolute;right:13px;top:13px;z-index:3;
+  display:flex;flex-direction:column;gap:7px;
 }
-.network-item {
-  background:#ffffff06;
-  border:1px solid #263b51;
+.map-actions button {
+  width:42px;height:42px;padding:0;font-size:17px;
+  background:#111b26ed;box-shadow:0 3px 12px #0005;
+}
+.bottom-panel {
+  position:absolute;left:12px;right:12px;bottom:12px;
+  z-index:3;background:#111a25f2;
+  border:1px solid #344354;border-radius:13px;
+  box-shadow:0 8px 30px #0008;
   padding:12px;
-  border-radius:9px;
+  backdrop-filter:blur(12px);
 }
-.network-item small {
-  display:block;color:var(--muted);
-  font-size:9px;margin-bottom:7px;
+.panel-top {
+  display:flex;justify-content:space-between;align-items:center;
+  gap:8px;margin-bottom:10px;
 }
-.network-item strong {font-size:11px}
-.footer {
-  color:#71869c;
-  text-align:center;
-  font-size:9px;
-  padding:20px 5px 5px;
-  letter-spacing:.5px;
+.panel-title {font-size:11px;font-weight:800;letter-spacing:1px}
+.panel-meta {font-size:10px;color:var(--muted)}
+.radar-legend {display:flex;align-items:center;gap:4px}
+.legend-bar {
+  height:8px;flex:1;border-radius:5px;
+  background:linear-gradient(90deg,#27a84a,#a7d84b,#f4df38,#f59a27,#ed3d24,#c52bc4);
 }
-.maplibregl-popup-content {
-  background:#122237;color:white;
-  border:1px solid var(--cyan);
-  border-radius:9px;
+.legend-labels {display:flex;justify-content:space-between;color:var(--muted);font-size:9px;margin-top:4px}
+.timeline-row {display:flex;align-items:center;gap:9px;margin-top:12px}
+.timeline-row button {padding:8px 11px}
+input[type=range] {flex:1;min-width:0;accent-color:#43c9a0}
+.frame-time {font-size:10px;color:var(--muted);min-width:65px;text-align:right}
+.navbar {
+  position:absolute;z-index:4;left:50%;transform:translateX(-50%);
+  bottom:165px;display:flex;gap:6px;
+  background:#111a25ed;border:1px solid var(--line);
+  padding:6px;border-radius:12px;
+  box-shadow:0 5px 20px #0007;
 }
-.maplibregl-popup-tip {border-top-color:#122237!important}
-@media(max-width:850px) {
-  .dashboard {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .card.wide {grid-column:span 2}
-  .map-wrap {height:58vh}
+.navbar button {background:transparent;border:0;padding:9px 11px;font-size:11px}
+.navbar button span {display:block;font-size:17px;margin-bottom:3px}
+.navbar button:hover {background:#263546}
+.screen {
+  position:absolute;inset:0;z-index:10;
+  background:var(--bg);display:none;overflow-y:auto;
 }
-@media(max-width:520px) {
-  header {height:68px;padding:0 14px}
-  .brand h1 {font-size:19px}
-  main {padding:11px}
-  .map-wrap {height:55vh;min-height:350px}
-  .dashboard {grid-template-columns:1fr}
-  .card.wide,.card.full {grid-column:auto}
-  .alert-list {grid-template-columns:1fr}
-  .network-grid {grid-template-columns:1fr}
-  .map-actions {align-items:stretch}
-  .button-group {width:100%}
-  .button-group button {flex:1}
-  .map-chip {font-size:9px;padding:8px}
+.screen.active {display:block;animation:screenIn .22s ease}
+@keyframes screenIn {from{opacity:.5;transform:translateY(7px)}to{opacity:1;transform:none}}
+.screen-header {
+  height:62px;display:flex;align-items:center;gap:12px;
+  padding:0 15px;background:#111923;border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:2;
+}
+.back {font-size:18px;width:40px;height:40px;padding:0}
+.screen-title {font-size:16px;font-weight:800}
+.screen-content {padding:16px;max-width:850px;margin:auto}
+.section-heading {
+  color:var(--muted);font-size:10px;font-weight:800;
+  letter-spacing:1.5px;margin:20px 0 10px;
+}
+.info-card {
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;padding:14px;margin-bottom:10px;
+}
+.info-card h3 {font-size:14px;margin:0 0 6px}
+.info-card p {font-size:12px;color:var(--muted);line-height:1.55;margin:0}
+.row-between {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.alert-card {
+  background:#e9edf1;color:#101820;
+  border-radius:11px;padding:13px;margin-bottom:10px;
+}
+.alert-card h3 {font-size:14px;margin:0 0 7px;color:#101820}
+.alert-card p {font-size:11px;line-height:1.5;margin:4px 0;color:#35414b}
+.alert-card button {
+  background:#182838;color:white;border-color:#182838;margin-top:10px;
+}
+.severity {
+  display:inline-block;font-size:9px;font-weight:900;
+  padding:4px 7px;border-radius:4px;margin-bottom:8px;
+  background:#f2c84b;color:#241d0b;
+}
+.severity.extreme,.severity.severe {background:#c72f35;color:white}
+.severity.moderate {background:#e58b27;color:#211506}
+.severity.minor {background:#5b91d4;color:white}
+.status-line {font-size:11px;color:var(--muted);padding:10px 0}
+.product-row {
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+}
+.product-row small {display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.tag {
+  font-size:9px;padding:5px 7px;border-radius:5px;
+  background:#293644;color:#aebdca;white-space:nowrap;
+}
+.tag.available {background:#153d32;color:#65e2ae}
+.location-grid {display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.location-grid button {text-align:left;padding:14px}
+.location-grid small {display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.setting-row {
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;padding:13px 0;border-bottom:1px solid var(--line);
+}
+.setting-row strong {font-size:12px}
+.setting-row small {display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.switch {width:42px;height:24px;border-radius:20px;background:#354453;position:relative;cursor:pointer}
+.switch:after {
+  content:"";position:absolute;width:18px;height:18px;border-radius:50%;
+  background:white;left:3px;top:3px;transition:.2s;
+}
+.switch.on {background:#239b79}
+.switch.on:after {left:21px}
+.toast {
+  position:absolute;z-index:30;bottom:190px;left:50%;
+  transform:translateX(-50%);background:#263746;
+  border:1px solid #526678;border-radius:9px;
+  padding:10px 14px;font-size:11px;display:none;
+  max-width:90%;text-align:center;
+}
+.toast.show {display:block;animation:screenIn .2s ease}
+.maplibregl-ctrl-group {background:#15202b!important}
+.maplibregl-ctrl button {background-color:transparent!important}
+.maplibregl-ctrl-icon {filter:invert(1)}
+.maplibregl-popup-content {background:#17232e;color:#edf3f8;border-radius:9px;font-size:12px}
+.maplibregl-popup-tip {border-top-color:#17232e!important}
+@media(max-width:600px) {
+  .brand-name {font-size:15px}
+  .clock {display:none}
+  .navbar {bottom:174px;gap:0;width:calc(100% - 24px);justify-content:space-around}
+  .navbar button {padding:8px 7px;font-size:10px;flex:1}
+  .navbar button span {font-size:16px}
+  .bottom-panel {bottom:12px}
+  .map-label {top:10px;left:10px}
+  .map-actions {top:10px;right:10px}
+}
+@media(max-height:650px) {
+  .navbar {bottom:150px}
+  .bottom-panel {padding:9px}
 }
 </style>
 </head>
-<body>
 
-<header>
-  <div class="logo">⛈</div>
+<body>
+<header class="topbar">
   <div class="brand">
-    <h1>STORMSCOPE</h1>
-    <small>ADVANCED WEATHER INTELLIGENCE</small>
+    <div class="brand-icon">🌩</div>
+    <div>
+      <div class="brand-name">STORMSCOPE</div>
+      <div class="brand-sub">PROFESSIONAL RADAR</div>
+    </div>
+  </div>
+  <div class="top-status">
+    <div class="live"><span class="live-dot"></span> LIVE DATA</div>
+    <div class="clock" id="clock">--:--:-- UTC</div>
   </div>
 </header>
 
-<main>
+<main class="main">
+  <div id="map"></div>
+  <div class="map-vignette"></div>
 
-  <div class="section-heading">
-    <div>
-      <h2>LIVE NATIONAL RADAR</h2>
-      <p>United States precipitation monitoring</p>
-    </div>
-    <div class="live"><span class="dot"></span> LIVE DATA</div>
+  <div class="map-label">
+    <strong id="mapLocation">AUSTIN, TEXAS</strong>
+    <span>PRECIPITATION COMPOSITE</span>
   </div>
 
-  <section class="map-card">
-    <div class="map-wrap">
-      <div id="map"></div>
+  <div class="map-actions">
+    <button onclick="map.zoomIn()" title="Zoom in">＋</button>
+    <button onclick="map.zoomOut()" title="Zoom out">−</button>
+    <button onclick="locateMe()" title="My location">◎</button>
+    <button onclick="resetView()" title="Reset map">⌖</button>
+  </div>
 
-      <div class="map-chip top-left">
-        <div class="chip-title">STORMSCOPE RADAR</div>
-        <div class="chip-sub" id="mapTime">RADAR TIME: CONNECTING</div>
-        <div class="legend">
-          <span>LIGHT</span>
-          <div class="legend-bar"></div>
-          <span>HEAVY</span>
-        </div>
-      </div>
+  <nav class="navbar">
+    <button onclick="openScreen('alertsScreen')"><span>⚠</span>Alerts</button>
+    <button onclick="openScreen('productsScreen')"><span>◉</span>Products</button>
+    <button onclick="openScreen('locationsScreen')"><span>⌖</span>Locations</button>
+    <button onclick="openScreen('playbackScreen')"><span>▶</span>Playback</button>
+    <button onclick="openScreen('settingsScreen')"><span>⚙</span>Settings</button>
+  </nav>
 
-      <div class="map-chip top-right">
-        <span class="dot" style="display:inline-block;margin-right:5px"></span>
-        LIVE
-      </div>
-
-      <div class="map-chip bottom-left">
-        <div class="chip-title">NATIONAL RADAR NETWORK</div>
-        <div class="chip-sub">Precipitation reflectivity</div>
-      </div>
+  <section class="bottom-panel">
+    <div class="panel-top">
+      <div class="panel-title">RADAR REFLECTIVITY</div>
+      <div class="panel-meta" id="radarStatus">CONNECTING...</div>
     </div>
-
-    <div class="map-actions">
-      <div class="button-group">
-        <button id="nationalButton">USA VIEW</button>
-        <button id="zoomIn">＋ ZOOM</button>
-        <button id="zoomOut">− ZOOM</button>
-      </div>
-      <button id="refreshButton">↻ REFRESH DATA</button>
+    <div class="radar-legend">
+      <div class="legend-bar"></div>
+    </div>
+    <div class="legend-labels">
+      <span>LIGHT</span><span>MODERATE</span><span>HEAVY</span><span>INTENSE</span>
+    </div>
+    <div class="timeline-row">
+      <button id="playButton" onclick="togglePlay()">▶</button>
+      <button onclick="previousFrame()">◀</button>
+      <button onclick="nextFrame()">▶|</button>
+      <input id="timeline" type="range" min="0" max="0" value="0" oninput="selectFrame(this.value)">
+      <div class="frame-time" id="frameTime">--:--</div>
     </div>
   </section>
 
-  <section class="bottom-section">
-    <h3 class="section-label">RADAR OPERATIONS</h3>
+  <div class="toast" id="toast"></div>
 
-    <div class="dashboard">
-
-      <div class="card">
-        <div class="card-title">RADAR PLAYBACK</div>
-        <div class="big-value" id="playStatus">PAUSED</div>
-        <div class="sub-value">Radar animation controls</div>
-        <div class="control-row">
-          <button class="primary" id="playButton">▶ PLAY</button>
-          <button id="backButton">−15m</button>
-          <button id="forwardButton">+15m</button>
-        </div>
-        <div class="stat-row">
-          <span>Timeline</span>
-          <span class="value" id="timelineLabel">Waiting...</span>
-        </div>
-        <input id="timelineSlider" type="range" min="0" max="0" value="0">
-        <div class="range-labels"><span>OLDER</span><span>NEWER</span></div>
+  <!-- ALERTS -->
+  <section class="screen" id="alertsScreen">
+    <div class="screen-header">
+      <button class="back" onclick="closeScreens()">‹</button>
+      <div class="screen-title">Active Weather Alerts</div>
+    </div>
+    <div class="screen-content">
+      <div class="row-between">
+        <div class="section-heading" style="margin-top:4px">NATIONAL WEATHER SERVICE</div>
+        <button onclick="loadAlerts()">↻ Refresh</button>
       </div>
-
-      <div class="card">
-        <div class="card-title">RADAR DISPLAY</div>
-        <div class="big-value" id="radarStatus">CONNECTING</div>
-        <div class="sub-value" id="radarMessage">Requesting radar data...</div>
-        <div class="stat-row">
-          <span>Provider</span><span class="value">RainViewer</span>
-        </div>
-        <div class="stat-row">
-          <span>Frames</span><span class="value" id="frameCount">--</span>
-        </div>
-        <div class="stat-row">
-          <span>Last update</span><span class="value" id="lastUpdate">--</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">RADAR OPACITY</div>
-        <div class="big-value" id="opacityValue">85%</div>
-        <div class="sub-value">Adjust precipitation visibility</div>
-        <input id="opacitySlider" type="range" min="10" max="100" value="85">
-        <div class="range-labels"><span>10%</span><span>100%</span></div>
-        <div class="stat-row" style="margin-top:15px">
-          <span>Map engine</span><span class="value">MAPLIBRE</span>
-        </div>
-      </div>
-
-      <div class="card full">
-        <div class="card-title">NATIONAL WEATHER SERVICE ALERTS</div>
-        <div class="stat-row">
-          <span>Active alerts across the feed</span>
-          <span class="value" id="alertCount">Loading...</span>
-        </div>
-        <div class="alert-list" id="alertList">
-          <div class="sub-value">Loading official weather alerts...</div>
-        </div>
-      </div>
-
-      <div class="card full">
-        <div class="card-title">SYSTEM CONNECTIONS</div>
-        <div class="network-grid">
-          <div class="network-item">
-            <small>RADAR FEED</small>
-            <strong id="radarConnection">WAITING</strong>
-          </div>
-          <div class="network-item">
-            <small>WEATHER ALERTS</small>
-            <strong id="alertConnection">WAITING</strong>
-          </div>
-          <div class="network-item">
-            <small>MAP ENGINE</small>
-            <strong class="green">OPERATIONAL</strong>
-          </div>
-        </div>
-      </div>
-
+      <div id="alertCount" class="status-line">Loading active alerts...</div>
+      <div id="alertList"></div>
     </div>
   </section>
 
-  <div class="footer">
-    STORMSCOPE • RADAR BY RAINVIEWER • OFFICIAL ALERTS BY NOAA/NWS
-  </div>
+  <!-- PRODUCTS -->
+  <section class="screen" id="productsScreen">
+    <div class="screen-header">
+      <button class="back" onclick="closeScreens()">‹</button>
+      <div class="screen-title">Radar Products</div>
+    </div>
+    <div class="screen-content">
+      <div class="section-heading">AVAILABLE DATA</div>
+      <div class="info-card">
+        <div class="product-row">
+          <div><h3>Precipitation Composite</h3><small>RainViewer radar mosaic</small></div>
+          <span class="tag available">ACTIVE</span>
+        </div>
+      </div>
+      <div class="section-heading">NEXRAD PRODUCT SUITE</div>
+      <div class="info-card">
+        <div class="product-row">
+          <div><h3>Base Reflectivity</h3><small>Individual radar reflectivity</small></div>
+          <span class="tag">FEED NOT CONNECTED</span>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="product-row">
+          <div><h3>Base Velocity</h3><small>Radar-measured radial motion</small></div>
+          <span class="tag">FEED NOT CONNECTED</span>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="product-row">
+          <div><h3>Correlation Coefficient</h3><small>Dual-polarization product</small></div>
+          <span class="tag">FEED NOT CONNECTED</span>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="product-row">
+          <div><h3>Storm Relative Velocity</h3><small>Storm-motion-relative velocity</small></div>
+          <span class="tag">FEED NOT CONNECTED</span>
+        </div>
+      </div>
+      <div class="info-card">
+        <p>Only the precipitation composite is connected in this version. The other products are shown as future capabilities, not simulated radar data.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCATIONS -->
+  <section class="screen" id="locationsScreen">
+    <div class="screen-header">
+      <button class="back" onclick="closeScreens()">‹</button>
+      <div class="screen-title">Radar Locations</div>
+    </div>
+    <div class="screen-content">
+      <div class="section-heading">QUICK MAP LOCATIONS</div>
+      <div class="location-grid">
+        <button onclick="goToLocation('Austin, Texas',-97.7431,30.2672)">Austin, TX<small>Central Texas</small></button>
+        <button onclick="goToLocation('Dallas, Texas',-96.7970,32.7767)">Dallas, TX<small>North Texas</small></button>
+        <button onclick="goToLocation('Houston, Texas',-95.3698,29.7604)">Houston, TX<small>Southeast Texas</small></button>
+        <button onclick="goToLocation('San Antonio, Texas',-98.4936,29.4241)">San Antonio, TX<small>South Texas</small></button>
+        <button onclick="goToLocation('Oklahoma City',-97.5164,35.4676)">Oklahoma City<small>Oklahoma</small></button>
+        <button onclick="goToLocation('Wichita, Kansas',-97.3301,37.6872)">Wichita, KS<small>Kansas</small></button>
+        <button onclick="goToLocation('Kansas City',-94.5786,39.0997)">Kansas City<small>Missouri</small></button>
+        <button onclick="goToLocation('Denver, Colorado',-104.9903,39.7392)">Denver, CO<small>Colorado</small></button>
+      </div>
+      <div class="info-card" style="margin-top:15px">
+        <p>These are map shortcuts, not individual NEXRAD radar-site controls.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAYBACK -->
+  <section class="screen" id="playbackScreen">
+    <div class="screen-header">
+      <button class="back" onclick="closeScreens()">‹</button>
+      <div class="screen-title">Radar Playback</div>
+    </div>
+    <div class="screen-content">
+      <div class="section-heading">ANIMATION CONTROLS</div>
+      <div class="info-card">
+        <h3>Radar Timeline</h3>
+        <p>Browse available precipitation composite frames.</p>
+        <div class="timeline-row">
+          <button onclick="previousFrame()">◀</button>
+          <button onclick="togglePlay()" id="playButton2">▶ Play</button>
+          <button onclick="nextFrame()">▶|</button>
+        </div>
+        <div class="status-line" id="playbackTime">Waiting for radar frames...</div>
+        <button onclick="latestFrame()" style="width:100%">Go to Latest Frame</button>
+      </div>
+      <div class="section-heading">DATA INFORMATION</div>
+      <div class="info-card">
+        <h3>Precipitation Composite</h3>
+        <p>Radar imagery is supplied by RainViewer. Frame availability and update timing depend on the data provider.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="screen" id="settingsScreen">
+    <div class="screen-header">
+      <button class="back" onclick="closeScreens()">‹</button>
+      <div class="screen-title">Settings</div>
+    </div>
+    <div class="screen-content">
+      <div class="section-heading">MAP DISPLAY</div>
+      <div class="info-card">
+        <div class="setting-row">
+          <div><strong>Radar overlay</strong><small>Show precipitation composite</small></div>
+          <div class="switch on" id="radarSwitch" onclick="toggleRadar()"></div>
+        </div>
+        <div class="setting-row">
+          <div><strong>Weather warnings</strong><small>Show NWS alert outlines</small></div>
+          <div class="switch on" id="alertsSwitch" onclick="toggleAlertLayer()"></div>
+        </div>
+        <div class="setting-row">
+          <div><strong>Map labels</strong><small>Show location label</small></div>
+          <div class="switch on" id="labelsSwitch" onclick="toggleLabels()"></div>
+        </div>
+      </div>
+      <div class="section-heading">DATA SOURCES</div>
+      <div class="info-card">
+        <h3>RainViewer</h3>
+        <p>Precipitation radar imagery.</p>
+        <br>
+        <h3>National Weather Service</h3>
+        <p>Active weather alerts and warning information.</p>
+        <br>
+        <h3>OpenStreetMap</h3>
+        <p>Map background and geographic labels.</p>
+      </div>
+      <div class="section-heading">ABOUT</div>
+      <div class="info-card">
+        <h3>StormScope Professional</h3>
+        <p>Version 3.0 · Independent weather visualization project.</p>
+        <br>
+        <p>StormScope is not an official NOAA or NWS product. Always use official weather services for warnings and safety decisions.</p>
+      </div>
+    </div>
+  </section>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
 
-const map = new maplibregl.Map({
-  container:'map',
+let map;
+let radarFrames = [];
+let frameIndex = 0;
+let playTimer = null;
+let radarVisible = true;
+let alertsVisible = true;
+let labelsVisible = true;
+let alertFeatures = [];
+
+const locations = {
+  "Austin, Texas":[-97.7431,30.2672],
+  "Dallas, Texas":[-96.7970,32.7767],
+  "Houston, Texas":[-95.3698,29.7604],
+  "San Antonio, Texas":[-98.4936,29.4241],
+  "Oklahoma City":[-97.5164,35.4676],
+  "Wichita, Kansas":[-97.3301,37.6872],
+  "Kansas City":[-94.5786,39.0997],
+  "Denver, Colorado":[-104.9903,39.7392]
+};
+
+function showToast(message) {
+  const el=$("toast");
+  el.textContent=message;
+  el.classList.add("show");
+  clearTimeout(showToast.timer);
+  showToast.timer=setTimeout(()=>el.classList.remove("show"),3000);
+}
+
+function openScreen(id) {
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(id).classList.add("active");
+  if(id==="alertsScreen") loadAlerts();
+  if(id==="playbackScreen") updatePlaybackText();
+}
+
+function closeScreens() {
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  setTimeout(()=>map.resize(),100);
+}
+
+function updateClock() {
+  $("clock").textContent=new Date().toISOString().slice(11,19)+" UTC";
+}
+setInterval(updateClock,1000);
+updateClock();
+
+map=new maplibregl.Map({
+  container:"map",
+  center:[-97.7431,30.2672],
+  zoom:6,
   style:{
     version:8,
     sources:{
       osm:{
-        type:'raster',
-        tiles:[
-          'https://a.tile.openstreetmap.org/{z}/{x}/{y}.png',
-          'https://b.tile.openstreetmap.org/{z}/{x}/{y}.png',
-          'https://c.tile.openstreetmap.org/{z}/{x}/{y}.png'
-        ],
+        type:"raster",
+        tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
         tileSize:256,
-        attribution:'© OpenStreetMap contributors'
+        attribution:"© OpenStreetMap contributors"
       }
     },
-    layers:[{id:'base-map',type:'raster',source:'osm'}]
-  },
-  center:[-98.5,39.5],
-  zoom:4,
-  minZoom:2,
-  maxZoom:12
-});
-
-map.addControl(new maplibregl.NavigationControl(),'bottom-right');
-
-let frames=[];
-let radarHost='';
-let currentFrame=0;
-let playing=false;
-let playTimer=null;
-let radarAdded=false;
-let alertData=null;
-
-function status(id,value,color) {
-  $(id).textContent=value;
-  if(color) $(id).style.color=color;
-}
-
-function frameURL(frame) {
-  return radarHost+frame.path+'/256/{z}/{x}/{y}/2/1_1.png';
-}
-
-function updateTime() {
-  if(!frames.length) return;
-  const date=new Date(frames[currentFrame].time*1000);
-  const time=date.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
-  $('mapTime').textContent='RADAR TIME: '+time;
-  $('timelineLabel').textContent=time;
-}
-
-function showFrame(index) {
-  if(!frames.length || !map.isStyleLoaded()) return;
-
-  currentFrame=Math.max(0,Math.min(index,frames.length-1));
-  const frame=frames[currentFrame];
-  const existing=map.getSource('radar-source');
-
-  if(existing) {
-    existing.setTiles([frameURL(frame)]);
-  } else if(!radarAdded) {
-    map.addSource('radar-source',{
-      type:'raster',
-      tiles:[frameURL(frame)],
-      tileSize:256,
-      minzoom:0,
-      maxzoom:12
-    });
-
-    map.addLayer({
-      id:'radar-layer',
-      type:'raster',
-      source:'radar-source',
-      paint:{
-        'raster-opacity':Number($('opacitySlider').value)/100,
-        'raster-fade-duration':350
+    layers:[
+      {id:"background",type:"background",paint:{"background-color":"#17232d"}},
+      {
+        id:"osm",
+        type:"raster",
+        source:"osm",
+        paint:{
+          "raster-saturation":-0.72,
+          "raster-contrast":0.12,
+          "raster-brightness-min":0.05,
+          "raster-brightness-max":0.82,
+          "raster-fade-duration":250
+        }
       }
-    });
-
-    radarAdded=true;
-
-    if(map.getLayer('alerts-fill')) {
-      map.moveLayer('alerts-fill');
-      map.moveLayer('alerts-outline');
-    }
-  }
-
-  $('timelineSlider').value=currentFrame;
-  updateTime();
-}
-
-async function loadRadar() {
-  status('radarStatus','CONNECTING','#40dfff');
-  $('radarMessage').textContent='Requesting latest radar frames...';
-
-  try {
-    const response=await fetch(
-      'https://api.rainviewer.com/public/weather-maps.json',
-      {cache:'no-store'}
-    );
-    if(!response.ok) throw new Error('Radar service unavailable');
-
-    const data=await response.json();
-    radarHost=data.host;
-
-    const past=data.radar?.past || [];
-    const future=data.radar?.nowcast || [];
-    frames=[...past,...future];
-
-    if(!frames.length) throw new Error('No radar frames available');
-
-    $('frameCount').textContent=frames.length;
-    $('lastUpdate').textContent=new Date().toLocaleTimeString();
-    $('radarMessage').textContent='Radar frames received successfully';
-    status('radarStatus','OPERATIONAL','#4be5a4');
-    status('radarConnection','CONNECTED','#4be5a4');
-
-    $('timelineSlider').max=frames.length-1;
-
-    showFrame(past.length ? past.length-1 : frames.length-1);
-  } catch(error) {
-    status('radarStatus','CONNECTION ERROR','#ff647d');
-    status('radarConnection','OFFLINE','#ff647d');
-    $('radarMessage').textContent=error.message;
-  }
-}
-
-function stopPlayback() {
-  playing=false;
-  clearInterval(playTimer);
-  playTimer=null;
-  $('playButton').textContent='▶ PLAY';
-  status('playStatus','PAUSED','#8ca2b9');
-}
-
-function startPlayback() {
-  if(!frames.length) return;
-  playing=true;
-  $('playButton').textContent='Ⅱ PAUSE';
-  status('playStatus','PLAYING','#4be5a4');
-  clearInterval(playTimer);
-
-  playTimer=setInterval(()=>{
-    showFrame((currentFrame+1)%frames.length);
-  },650);
-}
-
-$('playButton').addEventListener('click',()=>{
-  if(playing) stopPlayback();
-  else startPlayback();
-});
-
-$('backButton').addEventListener('click',()=>{
-  stopPlayback();
-  showFrame(currentFrame-1);
-});
-
-$('forwardButton').addEventListener('click',()=>{
-  stopPlayback();
-  showFrame(currentFrame+1);
-});
-
-$('timelineSlider').addEventListener('input',event=>{
-  stopPlayback();
-  showFrame(Number(event.target.value));
-});
-
-$('opacitySlider').addEventListener('input',event=>{
-  const value=Number(event.target.value);
-  $('opacityValue').textContent=value+'%';
-  if(map.getLayer('radar-layer')) {
-    map.setPaintProperty('radar-layer','raster-opacity',value/100);
+    ]
   }
 });
 
-$('nationalButton').addEventListener('click',()=>{
-  map.flyTo({center:[-98.5,39.5],zoom:4,speed:.8});
-});
-$('zoomIn').addEventListener('click',()=>map.zoomIn());
-$('zoomOut').addEventListener('click',()=>map.zoomOut());
+map.addControl(new maplibregl.AttributionControl({compact:true}),"bottom-left");
 
-$('refreshButton').addEventListener('click',()=>{
-  loadRadar();
-  loadAlerts();
-});
-
-function safeText(value) {
-  return String(value ?? '').replace(/[&<>"']/g,char=>({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  })[char]);
-}
-
-function severityColor(severity) {
-  return ({
-    Extreme:'#ff1744',
-    Severe:'#ff7a30',
-    Moderate:'#ffca28',
-    Minor:'#42a5f5'
-  })[severity] || '#a78bfa';
-}
-
-function alertGeoJSON(features) {
-  return {
-    type:'FeatureCollection',
-    features:features.filter(f=>
-      f.geometry &&
-      ['Polygon','MultiPolygon'].includes(f.geometry.type)
-    )
-  };
-}
-
-function addAlertLayers(features) {
-  const geojson=alertGeoJSON(features);
-
-  if(map.getSource('alerts-source')) {
-    map.getSource('alerts-source').setData(geojson);
-    return;
-  }
-
-  map.addSource('alerts-source',{type:'geojson',data:geojson});
+map.on("load",()=>{
+  map.addSource("radar",{
+    type:"raster",
+    tiles:["https://tilecache.rainviewer.com/v2/radar/nowcast/256/{z}/{x}/{y}/2/1_1.png"],
+    tileSize:256,
+    attribution:"RainViewer"
+  });
 
   map.addLayer({
-    id:'alerts-fill',
-    type:'fill',
-    source:'alerts-source',
+    id:"radar-layer",
+    type:"raster",
+    source:"radar",
     paint:{
-      'fill-color':[
-        'match',['get','severity'],
-        'Extreme','#ff1744',
-        'Severe','#ff7a30',
-        'Moderate','#ffca28',
-        'Minor','#42a5f5',
-        '#a78bfa'
+      "raster-opacity":0.78,
+      "raster-fade-duration":500,
+      "raster-resampling":"linear"
+    }
+  });
+
+  map.addSource("alerts",{
+    type:"geojson",
+    data:{type:"FeatureCollection",features:[]}
+  });
+
+  map.addLayer({
+    id:"alert-fill",
+    type:"fill",
+    source:"alerts",
+    paint:{
+      "fill-color":[
+        "match",["get","severity"],
+        "Extreme","#e52b37",
+        "Severe","#f07832",
+        "Moderate","#e5c341",
+        "Minor","#4c9be8",
+        "#e5c341"
       ],
-      'fill-opacity':.17
+      "fill-opacity":0.10
     }
   });
 
   map.addLayer({
-    id:'alerts-outline',
-    type:'line',
-    source:'alerts-source',
+    id:"alert-outline",
+    type:"line",
+    source:"alerts",
     paint:{
-      'line-color':[
-        'match',['get','severity'],
-        'Extreme','#ff1744',
-        'Severe','#ff7a30',
-        'Moderate','#ffca28',
-        'Minor','#42a5f5',
-        '#a78bfa'
+      "line-color":[
+        "match",["get","severity"],
+        "Extreme","#ff3848",
+        "Severe","#ff873b",
+        "Moderate","#f1d04c",
+        "Minor","#62aaff",
+        "#e5c341"
       ],
-      'line-width':2,
-      'line-opacity':.9
+      "line-width":2,
+      "line-opacity":0.9
     }
   });
 
-  map.on('click','alerts-fill',event=>{
-    const feature=event.features?.[0];
-    if(!feature) return;
-    const p=feature.properties || {};
-
+  map.on("click","alert-fill",e=>{
+    const p=e.features[0].properties;
     new maplibregl.Popup()
-      .setLngLat(event.lngLat)
-      .setHTML(
-        '<strong>'+safeText(p.event || 'Weather Alert')+'</strong><br>'+
-        safeText(p.headline || 'Details unavailable')+
-        '<br><small>Severity: '+safeText(p.severity || 'Unknown')+'</small>'
-      )
+      .setLngLat(e.lngLat)
+      .setHTML("<strong>"+escapeHTML(p.event||"Weather Alert")+"</strong><br>"+escapeHTML(p.headline||""))
       .addTo(map);
   });
 
-  map.on('mouseenter','alerts-fill',()=>{
-    map.getCanvas().style.cursor='pointer';
-  });
-  map.on('mouseleave','alerts-fill',()=>{
-    map.getCanvas().style.cursor='';
-  });
+  map.on("mouseenter","alert-fill",()=>map.getCanvas().style.cursor="pointer");
+  map.on("mouseleave","alert-fill",()=>map.getCanvas().style.cursor="");
+
+  loadRadar();
+  loadAlerts();
+});
+
+function escapeHTML(value) {
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
 }
 
-function zoomToFeature(feature) {
-  const geometry=feature.geometry;
-  if(!geometry) return;
+async function loadRadar() {
+  try {
+    $("radarStatus").textContent="UPDATING";
+    const response=await fetch("https://api.rainviewer.com/public/weather-maps.json");
+    if(!response.ok) throw new Error("Radar feed unavailable");
+    const data=await response.json();
+    radarFrames=(data.radar?.past||[]).concat(data.radar?.nowcast||[]);
+    if(!radarFrames.length) throw new Error("No radar frames available");
 
-  const bounds=new maplibregl.LngLatBounds();
-  let found=false;
-
-  function visit(coords) {
-    if(typeof coords[0]==='number' && typeof coords[1]==='number') {
-      bounds.extend(coords);
-      found=true;
-    } else if(Array.isArray(coords)) {
-      coords.forEach(visit);
-    }
+    $("timeline").max=radarFrames.length-1;
+    frameIndex=radarFrames.length-1;
+    setRadarFrame(frameIndex);
+    $("radarStatus").textContent="RAINVIEWER";
+  } catch(error) {
+    $("radarStatus").textContent="FEED UNAVAILABLE";
+    showToast("Radar data could not be loaded. Try refreshing.");
   }
+}
 
-  visit(geometry.coordinates);
-
-  if(found) {
-    map.fitBounds(bounds,{padding:55,maxZoom:8,duration:900});
+function setRadarFrame(index) {
+  if(!radarFrames.length) return;
+  frameIndex=Math.max(0,Math.min(Number(index),radarFrames.length-1));
+  const frame=radarFrames[frameIndex];
+  const source=map.getSource("radar");
+  if(source) {
+    source.setTiles([
+      "https://tilecache.rainviewer.com"+frame.path+"/256/{z}/{x}/{y}/2/1_1.png"
+    ]);
   }
+  $("timeline").value=frameIndex;
+  const time=new Date(frame.time*1000);
+  $("frameTime").textContent=time.toLocaleTimeString([],{
+    hour:"2-digit",minute:"2-digit"
+  });
+  updatePlaybackText();
+}
+
+function selectFrame(value) {
+  stopPlay();
+  setRadarFrame(value);
+}
+
+function previousFrame() {
+  stopPlay();
+  setRadarFrame(frameIndex-1);
+}
+
+function nextFrame() {
+  stopPlay();
+  setRadarFrame(frameIndex+1);
+}
+
+function latestFrame() {
+  stopPlay();
+  setRadarFrame(radarFrames.length-1);
+}
+
+function togglePlay() {
+  if(playTimer) {
+    stopPlay();
+    return;
+  }
+  if(!radarFrames.length) {
+    showToast("Radar frames are still loading.");
+    return;
+  }
+  $("playButton").textContent="Ⅱ";
+  $("playButton2").textContent="Ⅱ Pause";
+  playTimer=setInterval(()=>{
+    if(frameIndex>=radarFrames.length-1) setRadarFrame(0);
+    else setRadarFrame(frameIndex+1);
+  },850);
+}
+
+function stopPlay() {
+  clearInterval(playTimer);
+  playTimer=null;
+  $("playButton").textContent="▶";
+  $("playButton2").textContent="▶ Play";
+}
+
+function updatePlaybackText() {
+  if(!radarFrames.length) {
+    $("playbackTime").textContent="Waiting for radar frames...";
+    return;
+  }
+  const f=radarFrames[frameIndex];
+  $("playbackTime").textContent="Selected frame: "+new Date(f.time*1000).toLocaleString();
+}
+
+function toggleRadar() {
+  radarVisible=!radarVisible;
+  if(map.getLayer("radar-layer")) map.setLayoutProperty("radar-layer","visibility",radarVisible?"visible":"none");
+  $("radarSwitch").classList.toggle("on",radarVisible);
+}
+
+function toggleAlertLayer() {
+  alertsVisible=!alertsVisible;
+  ["alert-fill","alert-outline"].forEach(id=>{
+    if(map.getLayer(id)) map.setLayoutProperty(id,"visibility",alertsVisible?"visible":"none");
+  });
+  $("alertsSwitch").classList.toggle("on",alertsVisible);
+}
+
+function toggleLabels() {
+  labelsVisible=!labelsVisible;
+  $("mapLocation").parentElement.style.display=labelsVisible?"block":"none";
+  $("labelsSwitch").classList.toggle("on",labelsVisible);
+}
+
+function goToLocation(name,lon,lat) {
+  closeScreens();
+  $("mapLocation").textContent=name.toUpperCase();
+  map.flyTo({center:[lon,lat],zoom:7,duration:1200});
+}
+
+function resetView() {
+  $("mapLocation").textContent="AUSTIN, TEXAS";
+  map.flyTo({center:[-97.7431,30.2672],zoom:6,duration:1000});
+}
+
+function locateMe() {
+  if(!navigator.geolocation) {
+    showToast("Location is not available in this browser.");
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const lon=pos.coords.longitude,lat=pos.coords.latitude;
+    $("mapLocation").textContent="MY LOCATION";
+    map.flyTo({center:[lon,lat],zoom:8,duration:1200});
+  },()=>{
+    showToast("Location permission was unavailable.");
+  },{enableHighAccuracy:true,timeout:10000});
 }
 
 async function loadAlerts() {
+  $("alertCount").textContent="Loading active alerts...";
   try {
-    const response=await fetch(
-      'https://api.weather.gov/alerts/active?status=actual',
-      {
-        cache:'no-store',
-        headers:{Accept:'application/geo+json'}
-      }
-    );
-    if(!response.ok) throw new Error('Alert service unavailable');
-
+    const response=await fetch("https://api.weather.gov/alerts/active?status=actual",{
+      headers:{"Accept":"application/geo+json"}
+    });
+    if(!response.ok) throw new Error("NWS alert feed unavailable");
     const data=await response.json();
-    const features=data.features || [];
+    alertFeatures=data.features||[];
 
-    alertData=features;
-    addAlertLayers(features);
+    if(map.getSource("alerts")) {
+      map.getSource("alerts").setData({
+        type:"FeatureCollection",
+        features:alertFeatures
+      });
+    }
 
-    $('alertCount').textContent=features.length;
-    status('alertConnection','CONNECTED','#4be5a4');
+    $("alertCount").textContent=alertFeatures.length+
+      " active alerts nationwide · National Weather Service";
 
-    const list=$('alertList');
-    list.innerHTML='';
-
-    if(!features.length) {
-      list.innerHTML='<div class="no-alerts">✓ No active alerts returned by the feed.</div>';
+    if(!alertFeatures.length) {
+      $("alertList").innerHTML='<div class="info-card"><h3>No active alerts found</h3><p>The current alert feed has no active alerts.</p></div>';
       return;
     }
 
-    features.slice(0,40).forEach(feature=>{
-      const p=feature.properties || {};
-      const item=document.createElement('div');
-      item.className='alert-item';
-      item.style.borderLeftColor=severityColor(p.severity);
-
-      const title=document.createElement('strong');
-      title.textContent=p.event || 'Weather Alert';
-
-      const area=document.createElement('span');
-      area.textContent=p.areaDesc || 'Area unavailable';
-
-      item.appendChild(title);
-      item.appendChild(area);
-
-      item.addEventListener('click',()=>zoomToFeature(feature));
-      list.appendChild(item);
-    });
-
+    $("alertList").innerHTML=alertFeatures.slice(0,100).map((feature,index)=>{
+      const p=feature.properties||{};
+      const severity=(p.severity||"Unknown").toLowerCase();
+      return `
+        <article class="alert-card">
+          <span class="severity ${severity}">${escapeHTML(p.severity||"Alert")}</span>
+          <h3>${escapeHTML(p.event||"Weather Alert")}</h3>
+          <p><strong>Area:</strong> ${escapeHTML(p.areaDesc||"Area not listed")}</p>
+          <p>${escapeHTML(p.headline||p.description||"No additional details available.")}</p>
+          <p><strong>Expires:</strong> ${p.expires?escapeHTML(new Date(p.expires).toLocaleString()):"Not listed"}</p>
+          <button onclick="zoomToAlert(${index})">View warning area ↗</button>
+        </article>`;
+    }).join("");
   } catch(error) {
-    $('alertCount').textContent='Unavailable';
-    $('alertList').textContent='Unable to load alerts. Try refreshing.';
-    status('alertConnection','OFFLINE','#ff647d');
+    $("alertCount").textContent="Unable to retrieve current alerts.";
+    $("alertList").innerHTML='<div class="info-card"><h3>Alert feed unavailable</h3><p>Please try refreshing in a moment. You can also check official NWS alerts.</p><br><a href="https://www.weather.gov/" target="_blank" style="color:#79baff">Visit weather.gov</a></div>';
   }
 }
 
-map.on('load',()=>{
-  loadRadar();
-  loadAlerts();
-  setInterval(loadRadar,5*60*1000);
-  setInterval(loadAlerts,2*60*1000);
-});
+async function zoomToAlert(index) {
+  const feature=alertFeatures[index];
+  if(!feature) return;
+  let geometry=feature.geometry;
+
+  if(!geometry && feature.properties?.affectedZones?.length) {
+    showToast("Finding the warning boundary...");
+    const zones=feature.properties.affectedZones.slice(0,12);
+    const results=await Promise.allSettled(zones.map(async url=>{
+      const r=await fetch(url,{headers:{"Accept":"application/geo+json"}});
+      if(!r.ok) throw new Error("Zone unavailable");
+      return r.json();
+    }));
+    const geometries=results
+      .filter(r=>r.status==="fulfilled"&&r.value.geometry)
+      .map(r=>r.value.geometry);
+    if(geometries.length) geometry={
+      type:"GeometryCollection",
+      geometries
+    };
+  }
+
+  if(!geometry) {
+    showToast("A map boundary is not available for this alert.");
+    return;
+  }
+
+  const bounds=new maplibregl.LngLatBounds();
+  function addCoordinates(coords) {
+    if(typeof coords[0]==="number"&&typeof coords[1]==="number") {
+      bounds.extend(coords);
+    } else {
+      coords.forEach(addCoordinates);
+    }
+  }
+  function addGeometry(g) {
+    if(!g) return;
+    if(g.type==="GeometryCollection") g.geometries.forEach(addGeometry);
+    else if(g.coordinates) addCoordinates(g.coordinates);
+  }
+  addGeometry(geometry);
+
+  if(!bounds.isEmpty()) {
+    closeScreens();
+    map.fitBounds(bounds,{padding:65,maxZoom:9,duration:1200});
+    showToast("Showing: "+(feature.properties?.event||"Weather alert"));
+  } else {
+    showToast("Could not locate the warning boundary.");
+  }
+}
+
+setInterval(loadRadar,5*60*1000);
+setInterval(loadAlerts,3*60*1000);
 </script>
 </body>
 </html>
