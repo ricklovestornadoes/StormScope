@@ -1,544 +1,1030 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#10151c">
-<title>StormScope | Professional Radar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d14">
+<title>StormScope — Weather Radar & Alerts</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--bg:#0b1016;--panel:#151d27;--panel2:#1b2632;--line:#2b3948;--text:#edf3f8;--muted:#8e9eae;--green:#48d597}
+:root{
+  --bg:#080d14;
+  --surface:#111a26;
+  --surface2:#172331;
+  --surface3:#1c2a39;
+  --line:#29394b;
+  --text:#f2f6fb;
+  --muted:#91a1b3;
+  --teal:#55d5c0;
+  --blue:#3287ff;
+  --green:#55d99b;
+  --red:#ff5364;
+  --radius:22px;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;overflow:hidden}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
 button,input,textarea,select{font:inherit}
-button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:10px 13px;font-weight:650;cursor:pointer}
-button:disabled{opacity:.45}
-input,textarea,select{width:100%;background:#0d151e;color:white;border:1px solid var(--line);border-radius:9px;padding:12px;margin:6px 0 12px;outline:none}
-textarea{min-height:90px;resize:vertical}
-label{font-size:11px;color:var(--muted)}
-.topbar{height:62px;background:#111923;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 14px;position:relative;z-index:5}
-.brand{display:flex;align-items:center;gap:10px}
-.brand-icon{background:linear-gradient(145deg,#32b8a1,#2673a9);width:36px;height:36px;border-radius:10px;display:grid;place-items:center}
-.brand-name{font-weight:900;letter-spacing:1px}
-.brand-sub{font-size:9px;color:var(--muted);letter-spacing:2px}
-.live{color:var(--green);font-size:10px;font-weight:800}
-.main{height:calc(100dvh - 62px);position:relative}
-#map{position:absolute;inset:0;background:#18232d}
-.map-label{position:absolute;top:12px;left:12px;z-index:2;background:#101923ed;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:11px}
-.map-label strong{display:block}
-.map-label span{color:var(--muted)}
-.map-actions{position:absolute;right:12px;top:12px;z-index:3;display:flex;flex-direction:column;gap:7px}
-.map-actions button{width:42px;height:42px;padding:0;font-size:18px}
-.bottom-panel{position:absolute;bottom:12px;left:12px;right:12px;z-index:3;background:#111a25f2;border:1px solid #344354;border-radius:13px;padding:12px;backdrop-filter:blur(12px)}
-.panel-top{display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-bottom:10px}
-.muted{color:var(--muted)}
-.legend{height:8px;border-radius:5px;background:linear-gradient(90deg,#27a84a,#a7d84b,#f4df38,#f59a27,#ed3d24,#c52bc4)}
-.legend-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-top:4px}
-.timeline{display:flex;align-items:center;gap:7px;margin-top:12px}
-.timeline input{margin:0;flex:1;min-width:0;padding:0}
-.navbar{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:170px;display:flex;gap:3px;background:#111a25ed;border:1px solid var(--line);padding:5px;border-radius:12px;width:calc(100% - 20px);justify-content:space-around}
-.navbar button{background:transparent;border:0;padding:7px 4px;font-size:9px;flex:1}
-.navbar button span{display:block;font-size:17px;margin-bottom:3px}
-.navbar button.active{background:#263b49;color:var(--green)}
-.screen{position:absolute;inset:0;z-index:10;background:var(--bg);display:none;overflow-y:auto}
-.screen.active{display:block}
-.screen-header{height:60px;display:flex;align-items:center;gap:12px;padding:0 14px;background:#111923;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.back{font-size:20px;width:40px;height:40px;padding:0}
-.screen-title{font-size:16px;font-weight:800}
-.content{padding:14px;max-width:800px;margin:auto}
-.section-heading{font-size:10px;color:var(--muted);font-weight:850;letter-spacing:1.4px;margin:17px 0 10px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:11px}
-.card h3{font-size:14px;margin:0 0 7px}
-.card p{font-size:12px;color:var(--muted);line-height:1.5}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.small{font-size:10px;color:var(--muted)}
-.primary{background:#168b6c;border-color:#168b6c;color:white}
-.full{width:100%}
-.tag{font-size:9px;padding:5px 7px;border-radius:5px;background:#293644}
-.alert-card{background:#e9edf1;color:#101820;border-radius:11px;padding:13px;margin-bottom:10px}
-.alert-card h3{color:#101820}
-.alert-card p{color:#35414b;font-size:11px}
-.alert-card button{background:#182838;color:white}
-.severity{font-size:9px;font-weight:900;padding:4px 7px;border-radius:4px;background:#f2c84b;color:#241d0b}
-.severity.severe,.severity.extreme{background:#c72f35;color:white}
-.severity.moderate{background:#e58b27;color:white}
-.severity.minor{background:#5b91d4;color:white}
-.feed-intro{background:linear-gradient(135deg,#123c40,#172b45);border:1px solid #285c61;border-radius:13px;padding:15px;margin-bottom:15px}
-.feed-intro h2{font-size:19px;margin:0 0 5px}
-.feed-intro p{font-size:11px;color:#b4cbd1;margin:0}
-.post{background:#111a25;border:1px solid var(--line);border-radius:14px;margin-bottom:17px;overflow:hidden}
-.post-header{display:flex;align-items:center;gap:10px;padding:12px}
-.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#1e9c84,#315f91);display:grid;place-items:center;font-weight:900;overflow:hidden}
-.post-author{font-size:12px;font-weight:850}
-.post-time{font-size:10px;color:var(--muted)}
-.post-category{font-size:9px;background:#263b49;color:#80d6c2;border-radius:5px;padding:5px 7px}
-.post-description{padding:0 13px 12px;font-size:13px;line-height:1.5}
-.post-photo{width:100%;max-height:420px;object-fit:cover;display:block;background:#080d12}
-.post-location{padding:0 13px 12px;color:var(--muted);font-size:10px}
-.post-actions{padding:10px 13px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
-.comment-area{padding:10px 13px;border-top:1px solid var(--line)}
-.comment{padding:8px 0;border-bottom:1px solid #283441;font-size:11px}
-.comment strong{color:#79d8bb;margin-right:5px}
-.comment-form{display:flex;gap:7px;margin-top:9px}
-.comment-form input{margin:0;min-width:0}
-.comment-form button{padding:8px 12px}
-.post-form{background:#151e29;border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:16px}
-.preview{width:100%;max-height:220px;object-fit:cover;border-radius:9px;margin:8px 0;display:none}
-.empty{text-align:center;padding:35px 15px;color:var(--muted)}
-.empty strong{display:block;color:white;margin-bottom:8px}
-.toast{position:absolute;z-index:50;bottom:190px;left:50%;transform:translateX(-50%);background:#263746;border:1px solid #526678;border-radius:9px;padding:10px 14px;font-size:11px;display:none;max-width:90%;text-align:center}
-.toast.show{display:block}
-#authScreen{position:fixed;inset:0;z-index:100;background:#090e15;display:none;overflow-y:auto;padding:25px 18px}
-.auth-box{max-width:400px;margin:8vh auto 30px;background:#151e29;border:1px solid var(--line);border-radius:17px;padding:22px}
-.auth-logo{text-align:center;font-size:38px}
-.auth-box h1{text-align:center;font-size:22px;margin:7px}
-.auth-sub{text-align:center;font-size:11px;color:var(--muted);margin-bottom:23px}
-.auth-switch{display:flex;gap:8px;margin-bottom:18px}
-.auth-switch button{flex:1}
-.auth-switch button.active{background:#168b6c;border-color:#168b6c}
-.auth-note{font-size:10px;color:var(--muted);line-height:1.5}
+button{cursor:pointer}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.5;cursor:not-allowed}
 .hidden{display:none!important}
-@media(max-width:600px){.navbar{bottom:174px}.navbar button{font-size:9px}}
+main{padding-bottom:115px;max-width:850px;margin:auto}
+
+/* BRAND HEADER */
+.header{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 17px;
+  min-height:82px;
+  background:rgba(13,21,32,.94);
+  backdrop-filter:blur(22px);
+  border-bottom:1px solid rgba(117,150,180,.15);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{
+  height:53px;width:53px;border-radius:17px;
+  display:grid;place-items:center;font-size:29px;
+  background:linear-gradient(145deg,#55cbbb,#2677ae);
+  box-shadow:0 5px 22px #1c9c9a38;
+}
+.brand-title{font-size:20px;font-weight:900;letter-spacing:1.5px}
+.brand-subtitle{font-size:10px;letter-spacing:3.5px;color:#9aabba;margin-top:3px}
+.live-pill{
+  display:flex;align-items:center;gap:7px;
+  color:var(--green);font-size:10px;font-weight:800;
+  letter-spacing:.8px;
+}
+.live-dot{height:8px;width:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #55d99b}
+
+/* SCREENS */
+.screen{display:none;padding:17px 15px;animation:appear .22s ease}
+.screen.active{display:block}
+@keyframes appear{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.eyebrow{
+  font-size:11px;font-weight:900;letter-spacing:3px;
+  color:#9aabba;margin-bottom:13px;
+}
+.screen-title{font-size:29px;font-weight:900;letter-spacing:-1px;margin:5px 0}
+.screen-subtitle{font-size:13px;line-height:1.6;color:var(--muted);margin:7px 0 20px}
+.section-heading{
+  font-size:12px;letter-spacing:3px;font-weight:900;
+  color:#9aa9b9;margin:28px 0 15px;
+}
+
+/* HERO */
+.hero{
+  border:1px solid #326a70;
+  border-radius:25px;
+  padding:26px 23px;
+  min-height:180px;
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(circle at 90% 20%,#386e8233,transparent 35%),
+    linear-gradient(125deg,#153a40,#17283f 75%);
+  box-shadow:0 12px 35px #0003,inset 0 1px #ffffff0b;
+}
+.hero:after{
+  content:"";position:absolute;width:180px;height:180px;
+  border:1px solid #8ad9d51c;border-radius:50%;
+  right:-65px;bottom:-105px;
+  box-shadow:0 0 0 20px #8ad9d508,0 0 0 40px #8ad9d506;
+}
+.hero-kicker{font-size:11px;letter-spacing:4px;color:#b5ded7;font-weight:900}
+.hero h1{font-size:34px;letter-spacing:-1.5px;margin:8px 0 10px}
+.hero p{font-size:15px;line-height:1.65;color:#c3d4df;margin:0;max-width:85%}
+.hero-symbol{position:absolute;right:19px;top:42px;font-size:42px;filter:drop-shadow(0 8px 10px #0006)}
+
+/* WEATHER CARD */
+.weather-card{
+  background:linear-gradient(145deg,#151f2b,#111923);
+  border:1px solid #2b3a4b;border-radius:25px;
+  padding:22px;box-shadow:0 12px 30px #0002;
+}
+.weather-place{font-size:14px;color:#9eafc0;font-weight:600}
+.weather-main{display:flex;justify-content:space-between;align-items:center;margin-top:5px}
+.temperature{font-size:76px;font-weight:900;letter-spacing:-6px;line-height:1.1}
+.condition{font-size:22px;font-weight:800;margin-top:2px}
+.weather-icon{font-size:60px;filter:drop-shadow(0 6px 15px #0005)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:23px}
+.stat{
+  background:#0b131e;border:1px solid #172433;
+  padding:15px 12px;border-radius:17px;min-width:0;
+}
+.stat-value{font-size:22px;font-weight:850;white-space:nowrap}
+.stat-label{font-size:10px;color:#91a1b3;letter-spacing:1px;margin-top:9px;font-weight:700}
+.updated{font-size:11px;color:#8c9bad;margin:20px 0}
+.location-button{
+  width:100%;padding:17px;border-radius:16px;
+  background:linear-gradient(110deg,#1c2a39,#202f40);
+  border:1px solid #35475a;color:white;font-weight:800;font-size:16px;
+}
+
+/* DASHBOARD TILES */
+.tile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.tile{
+  border:1px solid #2b3b4c;border-radius:21px;
+  background:linear-gradient(145deg,#17212d,#121a25);
+  padding:17px;min-height:165px;
+  box-shadow:0 8px 20px #0002;
+}
+.tile-icon{font-size:29px;margin-bottom:13px}
+.tile-label{font-size:10px;color:#9cabbc;font-weight:900;letter-spacing:1px}
+.tile-value{font-size:30px;font-weight:900;margin:8px 0 3px}
+.tile-detail{font-size:11px;color:#899aab}
+.tile button{
+  margin-top:14px;width:100%;padding:10px;
+  background:#202e3d;border:1px solid #35475a;
+  border-radius:11px;color:#eaf2f8;font-size:11px;font-weight:800;
+}
+
+/* GENERAL CARDS */
+.card{
+  border:1px solid var(--line);border-radius:19px;
+  background:linear-gradient(145deg,#17212d,#121a25);
+  padding:18px;margin-bottom:13px;
+}
+.card h3{font-size:16px;margin:0 0 9px}
+.card p{font-size:12px;line-height:1.65;color:var(--muted)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.small{font-size:11px;color:var(--muted)}
+.primary{
+  background:linear-gradient(110deg,#168d83,#1673a4)!important;
+  border:1px solid #39a99d!important;color:white!important;
+}
+.action-button{
+  border:1px solid #35475a;background:#202e3d;
+  border-radius:12px;color:white;padding:11px 14px;font-weight:800;
+}
+.full{width:100%}
+
+/* BOTTOM NAV */
+.bottom-nav{
+  position:fixed;z-index:30;bottom:0;left:0;right:0;
+  display:grid;grid-template-columns:repeat(5,1fr);
+  padding:8px 5px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(15,24,36,.96);
+  backdrop-filter:blur(22px);
+  border-top:1px solid #2b3949;
+}
+.nav-button{
+  border:0;background:transparent;color:#91a1b3;
+  border-radius:15px;padding:8px 2px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  font-size:10px;font-weight:800;
+}
+.nav-icon{font-size:23px}
+.nav-button.active{background:#203b3a;color:#6edbb1}
+
+/* RADAR */
+#map{
+  width:100%;height:53vh;min-height:330px;
+  background:#080d13;border:1px solid #2a3a4b;border-radius:18px;overflow:hidden;
+}
+.radar-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.radar-tools button{flex:1;min-width:90px}
+.radar-legend{
+  height:11px;border-radius:20px;
+  background:linear-gradient(90deg,#1b9d42,#a6d53a,#f2e42c,#f39b24,#e73528,#b32acb);
+  margin:15px 0 7px;
+}
+.legend-labels{display:flex;justify-content:space-between;color:#a0adbc;font-size:9px;font-weight:800}
+.timeline{display:flex;align-items:center;gap:8px;margin-top:15px}
+.timeline input{flex:1;min-width:0}
+.timeline button{padding:9px 13px}
+input[type=range]{accent-color:#55d5c0}
+
+/* WARNINGS */
+.alert{
+  background:#eaf0f5;color:#111923;
+  border-radius:16px;padding:16px;margin-bottom:12px;
+  border:1px solid #c8d4df;
+}
+.alert h3{color:#121b27;font-size:16px;margin:10px 0}
+.alert p{color:#3d4c5a;font-size:11px;line-height:1.5}
+.severity{
+  display:inline-block;border-radius:5px;padding:5px 8px;
+  background:#e4b52f;color:#211b09;font-size:9px;font-weight:900;
+}
+.severity.extreme,.severity.severe{background:#c52d3c;color:white}
+.severity.minor{background:#4a8ccc;color:white}
+.alert button{background:#182737;color:white;border:0;border-radius:9px;padding:10px}
+
+/* NETWORK */
+.feed-banner{
+  border-radius:19px;padding:20px;
+  background:linear-gradient(120deg,#173e44,#1c2d49);
+  border:1px solid #32636a;margin-bottom:18px;
+}
+.feed-banner h2{font-size:19px;margin:0 0 7px}
+.feed-banner p{font-size:12px;color:#c1d3dc;margin:0;line-height:1.5}
+input,textarea,select{
+  display:block;width:100%;background:#0c141e;color:white;
+  border:1px solid #344456;border-radius:11px;
+  padding:12px;margin:7px 0 14px;outline:none;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--teal)}
+textarea{min-height:95px;resize:vertical}
+label{font-size:10px;color:#9cabbc;font-weight:800;letter-spacing:.8px}
+.post{
+  background:#121c28;border:1px solid #29394b;
+  border-radius:17px;margin:14px 0;overflow:hidden;
+}
+.post-head{display:flex;align-items:center;gap:10px;padding:13px}
+.avatar{
+  width:39px;height:39px;border-radius:50%;
+  display:grid;place-items:center;font-weight:900;
+  background:linear-gradient(145deg,#55cbbb,#2677ae);
+}
+.post-name{font-size:12px;font-weight:850}
+.post-date{font-size:10px;color:#8d9eaf;margin-top:3px}
+.post-text{font-size:12px;line-height:1.6;padding:0 14px 14px}
+.post-photo{width:100%;max-height:420px;object-fit:cover;display:block}
+.post-location{font-size:10px;color:#9baabd;padding:12px}
+.comment-area{padding:12px;border-top:1px solid #29394b}
+.comment{font-size:11px;padding:8px 0;border-bottom:1px solid #29394b;line-height:1.5}
+.comment strong{color:var(--teal);margin-right:5px}
+.comment-form{display:flex;gap:7px;margin-top:10px}
+.comment-form input{margin:0;min-width:0}
+.comment-form button{padding:9px}
+.preview{display:none;width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin:0 0 12px}
+
+/* ACCOUNT */
+#authScreen{
+  position:fixed;inset:0;z-index:100;
+  display:none;overflow:auto;background:#080d14;padding:20px;
+}
+.auth-box{
+  max-width:400px;margin:7vh auto;padding:23px;
+  background:#141e2a;border:1px solid #34475b;border-radius:23px;
+}
+.auth-box h1{text-align:center;font-size:26px}
+.auth-box p{font-size:11px;color:#96a7b9;line-height:1.6}
+.auth-tabs{display:flex;gap:8px;margin:18px 0}
+.auth-tabs button{flex:1}
+.auth-tabs .active{background:#167e69}
+#toast{
+  display:none;position:fixed;z-index:150;
+  bottom:105px;left:50%;transform:translateX(-50%);
+  max-width:90%;width:max-content;
+  background:#26394b;border:1px solid #506b80;
+  color:white;padding:13px 17px;border-radius:13px;
+  font-size:12px;text-align:center;
+}
+#toast.show{display:block}
+
+@media(max-width:390px){
+ .brand-title{font-size:18px}
+ .brand-subtitle{font-size:9px}
+ .live-pill{font-size:9px}
+ .temperature{font-size:66px}
+ .stat{padding:13px 9px}
+ .stat-value{font-size:19px}
+ .hero h1{font-size:30px}
+}
 </style>
 </head>
+
 <body>
-<header class="topbar">
-<div class="brand">
-<div class="brand-icon">🌩️</div>
-<div><div class="brand-name">STORMSCOPE</div><div class="brand-sub">PROFESSIONAL RADAR</div></div>
-</div>
-<div class="live">● LIVE DATA</div>
+
+<header class="header">
+  <div class="brand">
+    <div class="brand-icon">🌩️</div>
+    <div>
+      <div class="brand-title">STORMSCOPE</div>
+      <div class="brand-subtitle">WEATHER RADAR & ALERTS</div>
+    </div>
+  </div>
+  <div class="live-pill"><span class="live-dot"></span> LIVE PLATFORM</div>
 </header>
 
-<main class="main">
-<div id="map"></div>
-<div class="map-label" id="mapLabel">
-<strong id="mapLocation">AUSTIN, TEXAS</strong>
-<span>PRECIPITATION COMPOSITE</span>
-</div>
-<div class="map-actions">
-<button onclick="map.zoomIn()">＋</button>
-<button onclick="map.zoomOut()">−</button>
-<button onclick="locateMe()">◎</button>
-<button onclick="resetView()">⌖</button>
-</div>
+<main>
 
-<nav class="navbar">
-<button class="active" onclick="closeScreens()"><span>🌎</span>Radar</button>
-<button onclick="openScreen('alertsScreen')"><span>⚠️</span>Alerts</button>
-<button onclick="openScreen('feedScreen')"><span>📡</span>Feed</button>
-<button onclick="openScreen('locationsScreen')"><span>⌖</span>Places</button>
-<button onclick="openScreen('settingsScreen')"><span>⚙️</span>Settings</button>
-</nav>
+<!-- HOME -->
+<section class="screen active" id="homeScreen">
+  <div class="hero">
+    <div class="hero-kicker">WEATHER OPERATIONS</div>
+    <h1>Command Center</h1>
+    <p>Your central hub for radar, weather alerts, and community storm reports.</p>
+    <div class="hero-symbol">🌪️</div>
+  </div>
 
-<section class="bottom-panel">
-<div class="panel-top"><span>RADAR REFLECTIVITY</span><span id="radarStatus" class="muted">CONNECTING...</span></div>
-<div class="legend"></div>
-<div class="legend-labels"><span>LIGHT</span><span>MODERATE</span><span>HEAVY</span><span>INTENSE</span></div>
-<div class="timeline">
-<button id="playButton" onclick="togglePlay()">▶</button>
-<button onclick="previousFrame()">◀</button>
-<button onclick="nextFrame()">▶|</button>
-<input id="timeline" type="range" min="0" max="0" value="0" oninput="selectFrame(this.value)">
-<span id="frameTime" class="small">--:--</span>
-</div>
+  <div class="section-heading">CURRENT WEATHER</div>
+
+  <div class="weather-card">
+    <div class="weather-place" id="weatherPlace">Austin, Texas</div>
+    <div class="weather-main">
+      <div>
+        <div class="temperature" id="temperature">--°</div>
+        <div class="condition" id="condition">Loading weather...</div>
+      </div>
+      <div class="weather-icon" id="weatherIcon">🌤️</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value" id="wind">-- mph</div>
+        <div class="stat-label">WIND</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="humidity">--%</div>
+        <div class="stat-label">HUMIDITY</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="precip">-- in</div>
+        <div class="stat-label">PRECIPITATION</div>
+      </div>
+    </div>
+
+    <div class="updated" id="weatherUpdated">Connecting to weather service...</div>
+    <button class="location-button" onclick="useMyLocation()">📍 &nbsp; Use my location</button>
+  </div>
+
+  <div class="section-heading">WEATHER OPERATIONS</div>
+  <div class="tile-grid">
+    <div class="tile">
+      <div class="tile-icon">⚠️</div>
+      <div class="tile-label">ACTIVE NWS ALERTS</div>
+      <div class="tile-value" id="alertTotal">--</div>
+      <div class="tile-detail">Nationwide count</div>
+      <button onclick="showScreen('warningsScreen','warnings')">VIEW WARNINGS →</button>
+    </div>
+    <div class="tile">
+      <div class="tile-icon">📡</div>
+      <div class="tile-label">RADAR STATUS</div>
+      <div class="tile-value" style="font-size:25px">LIVE</div>
+      <div class="tile-detail">RainViewer radar feed</div>
+      <button onclick="showScreen('radarScreen','radar')">OPEN RADAR →</button>
+    </div>
+    <div class="tile">
+      <div class="tile-icon">🌩️</div>
+      <div class="tile-label">SPOTTER NETWORK</div>
+      <div class="tile-value" style="font-size:23px">REPORTS</div>
+      <div class="tile-detail">Community observations</div>
+      <button onclick="showScreen('networkScreen','network')">OPEN NETWORK →</button>
+    </div>
+    <div class="tile">
+      <div class="tile-icon">🛰️</div>
+      <div class="tile-label">WEATHER DATA</div>
+      <div class="tile-value" style="font-size:25px">CONNECTED</div>
+      <div class="tile-detail">Weather data services</div>
+      <button onclick="showScreen('moreScreen','more')">DATA SOURCES →</button>
+    </div>
+  </div>
 </section>
 
-<div class="toast" id="toast"></div>
+<!-- RADAR -->
+<section class="screen" id="radarScreen">
+  <div class="eyebrow">STORMSCOPE RADAR</div>
+  <div class="screen-title">Live Radar</div>
+  <div class="screen-subtitle">Explore precipitation and follow active weather systems.</div>
 
-<section class="screen" id="feedScreen">
-<div class="screen-header"><button class="back" onclick="closeScreens()">‹</button><div class="screen-title">🌩️ StormScope Spotter Feed</div></div>
-<div class="content">
-<div class="feed-intro"><h2>Storm reports from the field</h2><p>Share weather observations with the StormScope community.</p></div>
+  <div id="map"></div>
 
-<div id="guestUploadNotice" class="card">
-<strong>Want to share a weather report?</strong>
-<p class="small">Browse public reports without an account. Log in or create a free account when you want to upload a photo report.</p>
-<button class="primary full" onclick="openAuth()">Login / Create account to upload</button>
-</div>
+  <div class="radar-tools">
+    <button class="action-button" onclick="map.zoomIn()">＋ Zoom in</button>
+    <button class="action-button" onclick="map.zoomOut()">− Zoom out</button>
+    <button class="action-button" onclick="useMyLocation()">📍 Location</button>
+  </div>
 
-<div class="post-form hidden" id="postForm">
-<div class="row"><strong style="font-size:14px">Create a weather report</strong><span class="tag">SPOTTER NETWORK</span></div>
-<label>Report category</label>
-<select id="postCategory">
-<option value="Severe Thunderstorm">Severe Thunderstorm</option>
-<option value="Tornado">Tornado observation</option>
-<option value="Hail">Hail</option>
-<option value="Flooding">Flooding</option>
-<option value="Damaging Wind">Damaging Wind</option>
-<option value="Heavy Rain">Heavy Rain</option>
-<option value="Snow / Ice">Snow / Ice</option>
-<option value="Other Weather">Other Weather</option>
-</select>
-<label>What did you observe?</label>
-<textarea id="postDescription" maxlength="2000" placeholder="Describe what you observed..."></textarea>
-<label>Location</label>
-<input id="postLocation" maxlength="150" placeholder="City, state or general location">
-<label>When did you observe it?</label>
-<input id="observedAt" type="datetime-local">
-<label>Attach a photo (required)</label>
-<input id="postPhoto" type="file" accept="image/*" onchange="previewPhoto(this)">
-<img id="photoPreview" class="preview" alt="Photo preview">
-<p class="small">Only upload photos you have permission to share. Do not put yourself in danger to collect weather reports.</p>
-<button id="publishButton" class="primary full" onclick="publishPost()">📤 Publish weather report</button>
-</div>
+  <div class="card">
+    <div class="row">
+      <strong style="font-size:12px">RADAR REFLECTIVITY</strong>
+      <span class="small" id="radarStatus">CONNECTING</span>
+    </div>
+    <div class="radar-legend"></div>
+    <div class="legend-labels"><span>LIGHT</span><span>MODERATE</span><span>HEAVY</span><span>INTENSE</span></div>
+    <div class="timeline">
+      <button class="action-button" onclick="previousFrame()">◀</button>
+      <button class="action-button" id="playButton" onclick="togglePlay()">▶</button>
+      <button class="action-button" onclick="nextFrame()">▶</button>
+      <input id="timeline" type="range" min="0" max="0" value="0" oninput="selectFrame(this.value)">
+    </div>
+    <div class="small" id="frameTime">Waiting for radar frames...</div>
+  </div>
 
-<div class="row"><strong>Latest spotter reports</strong><button onclick="loadPosts()">↻ Refresh</button></div>
-<div id="feedStatus" class="small">Loading reports...</div>
-<div id="postList"></div>
-</div>
+  <div class="card">
+    <h3>Radar data</h3>
+    <p>StormScope currently uses RainViewer precipitation composite imagery. Individual NEXRAD products such as base velocity and storm-relative velocity require separate radar data connections.</p>
+  </div>
 </section>
 
-<section class="screen" id="alertsScreen">
-<div class="screen-header"><button class="back" onclick="closeScreens()">‹</button><div class="screen-title">Active Weather Alerts</div></div>
-<div class="content">
-<div class="row"><div class="section-heading">NATIONAL WEATHER SERVICE</div><button onclick="loadAlerts()">↻ Refresh</button></div>
-<div id="alertCount" class="small">Loading...</div>
-<div id="alertList"></div>
-</div>
+<!-- WARNINGS -->
+<section class="screen" id="warningsScreen">
+  <div class="eyebrow">NATIONAL WEATHER SERVICE</div>
+  <div class="screen-title">Weather Warnings</div>
+  <div class="screen-subtitle">Monitor active weather alerts across the United States.</div>
+  <div class="row">
+    <span class="small" id="warningCount">Loading alerts...</span>
+    <button class="action-button" onclick="loadAlerts()">↻ Refresh</button>
+  </div>
+  <div id="warningList" style="margin-top:15px"></div>
 </section>
 
-<section class="screen" id="locationsScreen">
-<div class="screen-header"><button class="back" onclick="closeScreens()">‹</button><div class="screen-title">Radar Locations</div></div>
-<div class="content">
-<div class="section-heading">QUICK LOCATIONS</div>
-<div class="card"><button class="full" onclick="goToLocation('Austin, Texas',-97.7431,30.2672)">Austin, TX</button></div>
-<div class="card"><button class="full" onclick="goToLocation('Dallas, Texas',-96.797,32.7767)">Dallas, TX</button></div>
-<div class="card"><button class="full" onclick="goToLocation('Houston, Texas',-95.3698,29.7604)">Houston, TX</button></div>
-<div class="card"><button class="full" onclick="goToLocation('San Antonio, Texas',-98.4936,29.4241)">San Antonio, TX</button></div>
-<div class="card"><button class="full" onclick="goToLocation('Oklahoma City',-97.5164,35.4676)">Oklahoma City</button></div>
-</div>
+<!-- NETWORK -->
+<section class="screen" id="networkScreen">
+  <div class="eyebrow">STORMSCOPE COMMUNITY</div>
+  <div class="screen-title">Spotter Network</div>
+  <div class="screen-subtitle">Weather observations shared by the StormScope community.</div>
+
+  <div class="feed-banner">
+    <h2>🌩️ Reports from the field</h2>
+    <p>Share weather observations and photos with the community. Never put yourself in danger to collect a report.</p>
+  </div>
+
+  <div class="card" id="guestNotice">
+    <h3>Join the network</h3>
+    <p>Browse public reports without an account. Sign in to publish photo reports and comment.</p>
+    <button class="primary full" onclick="openAuth()">LOGIN / CREATE ACCOUNT</button>
+  </div>
+
+  <div class="card hidden" id="postForm">
+    <h3>📤 Submit a weather report</h3>
+    <label>REPORT CATEGORY</label>
+    <select id="postCategory">
+      <option>Severe Thunderstorm</option>
+      <option>Tornado observation</option>
+      <option>Hail</option>
+      <option>Flooding</option>
+      <option>Damaging Wind</option>
+      <option>Heavy Rain</option>
+      <option>Snow / Ice</option>
+      <option>Other Weather</option>
+    </select>
+    <label>DESCRIPTION</label>
+    <textarea id="postDescription" maxlength="2000" placeholder="Describe what you observed..."></textarea>
+    <label>LOCATION</label>
+    <input id="postLocation" maxlength="150" placeholder="City, state or general location">
+    <label>PHOTO REQUIRED</label>
+    <input id="postPhoto" type="file" accept="image/*" onchange="previewPhoto(this)">
+    <img id="photoPreview" class="preview" alt="Photo preview">
+    <button class="primary full" id="publishButton" onclick="publishPost()">PUBLISH REPORT</button>
+  </div>
+
+  <div class="row">
+    <strong>Latest reports</strong>
+    <button class="action-button" onclick="loadPosts()">↻ Refresh</button>
+  </div>
+  <div class="small" id="feedStatus">Loading reports...</div>
+  <div id="postList"></div>
 </section>
 
-<section class="screen" id="settingsScreen">
-<div class="screen-header"><button class="back" onclick="closeScreens()">‹</button><div class="screen-title">Settings</div></div>
-<div class="content">
-<div class="section-heading">ACCOUNT</div>
-<div class="card">
-<div id="accountName">Browsing as a guest</div>
-<p id="accountEmail" class="small">No account needed to browse.</p>
-<button class="full" id="accountButton" onclick="accountAction()">Login / Create account</button>
-</div>
-<div class="section-heading">RADAR DATA</div>
-<div class="card">
-<h3>RainViewer</h3><p>Precipitation radar imagery.</p>
-<h3>National Weather Service</h3><p>Official active weather alerts.</p>
-<h3>MapLibre / OpenStreetMap</h3><p>Map display and geographic data.</p>
-</div>
-<div class="section-heading">ABOUT</div>
-<div class="card">
-<h3>StormScope Professional</h3>
-<p>Independent weather visualization and spotter reporting project.</p>
-<p>StormScope is not an official NOAA or NWS product. Always follow official weather warnings and safety guidance.</p>
-</div>
-</div>
+<!-- MORE -->
+<section class="screen" id="moreScreen">
+  <div class="eyebrow">APPLICATION</div>
+  <div class="screen-title">More</div>
+  <div class="screen-subtitle">Account settings and StormScope information.</div>
+
+  <div class="card">
+    <h3>👤 Your account</h3>
+    <p id="accountName">Browsing as a guest</p>
+    <p id="accountEmail">No account needed to browse.</p>
+    <button class="primary full" id="accountButton" onclick="accountAction()">LOGIN / CREATE ACCOUNT</button>
+  </div>
+
+  <div class="card">
+    <h3>🌧️ RainViewer</h3>
+    <p>Precipitation radar imagery for the StormScope radar display.</p>
+  </div>
+  <div class="card">
+    <h3>⚠️ National Weather Service</h3>
+    <p>Official active weather alerts and warning information.</p>
+  </div>
+  <div class="card">
+    <h3>🌎 OpenStreetMap</h3>
+    <p>Geographic map tiles and map information.</p>
+  </div>
+  <div class="card">
+    <h3>🌤️ Open-Meteo</h3>
+    <p>Weather conditions displayed on the Command Center.</p>
+  </div>
+  <div class="card">
+    <h3>About StormScope</h3>
+    <p>StormScope is an independent weather visualization and community reporting project. It is not an official NOAA or NWS product. Always follow official warnings and safety guidance.</p>
+  </div>
 </section>
+
 </main>
 
+<nav class="bottom-nav">
+  <button class="nav-button active" data-nav="home" onclick="showScreen('homeScreen','home')"><span class="nav-icon">🏠</span>Home</button>
+  <button class="nav-button" data-nav="radar" onclick="showScreen('radarScreen','radar')"><span class="nav-icon">🌎</span>Radar</button>
+  <button class="nav-button" data-nav="warnings" onclick="showScreen('warningsScreen','warnings')"><span class="nav-icon">⚠️</span>Warnings</button>
+  <button class="nav-button" data-nav="network" onclick="showScreen('networkScreen','network')"><span class="nav-icon">📡</span>Network</button>
+  <button class="nav-button" data-nav="more" onclick="showScreen('moreScreen','more')"><span class="nav-icon">⚙️</span>More</button>
+</nav>
+
+<div id="toast"></div>
+
+<!-- LOGIN SCREEN -->
 <div id="authScreen">
-<div class="auth-box">
-<button class="full" style="margin-bottom:14px" onclick="closeAuth()">← Continue browsing</button>
-<div class="auth-logo">🌩️</div>
-<h1>StormScope</h1>
-<div class="auth-sub">PROFESSIONAL WEATHER NETWORK</div>
-<div class="auth-switch">
-<button id="loginTab" class="active" onclick="setAuthMode('login')">Login</button>
-<button id="signupTab" onclick="setAuthMode('signup')">Sign up</button>
-</div>
-<div id="signupNameBox" class="hidden">
-<label>Display name</label>
-<input id="authName" placeholder="Your spotter name" maxlength="40">
-</div>
-<label>Email</label>
-<input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email">
-<label>Password</label>
-<input id="authPassword" type="password" placeholder="Password" autocomplete="current-password">
-<button id="authButton" class="primary full" onclick="submitAuth()">Login</button>
-<p id="authMessage" class="auth-note"></p>
-<p class="auth-note">Use your own account. Never share your password or private API keys.</p>
-</div>
+  <div class="auth-box">
+    <button class="action-button full" onclick="closeAuth()">← Back</button>
+    <div style="text-align:center;font-size:48px;margin-top:15px">🌩️</div>
+    <h1>StormScope</h1>
+    <p style="text-align:center;letter-spacing:2px">WEATHER RADAR & ALERTS</p>
+    <div class="auth-tabs">
+      <button id="loginTab" class="active" onclick="setAuthMode('login')">Login</button>
+      <button id="signupTab" onclick="setAuthMode('signup')">Sign up</button>
+    </div>
+    <div id="signupNameBox" class="hidden">
+      <label>DISPLAY NAME</label>
+      <input id="authName" placeholder="Your spotter name" maxlength="40">
+    </div>
+    <label>EMAIL</label>
+    <input id="authEmail" type="email" placeholder="Email address">
+    <label>PASSWORD</label>
+    <input id="authPassword" type="password" placeholder="Password">
+    <button class="primary full" id="authButton" onclick="submitAuth()">LOGIN</button>
+    <p id="authMessage"></p>
+  </div>
 </div>
 
 <script>
+/* SUPABASE CONNECTION */
 const SUPABASE_URL="https://xwmhyrzceriyqkhqdlmo.supabase.co";
 const SUPABASE_KEY="sb_publishable_H_zO0OrfdYA3lVyzqf_8mw_iBn0mdCo";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const $=id=>document.getElementById(id);
 
-let map,radarFrames=[],frameIndex=0,playTimer=null,alertFeatures=[];
-let authMode="login",currentUser=null,commentsCache={};
+const $=id=>document.getElementById(id);
+let currentUser=null;
+let authMode="login";
+let map;
+let radarFrames=[];
+let frameIndex=0;
+let playTimer=null;
+let alertFeatures=[];
 
 function escapeHTML(value){
-return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
-function showToast(message){
-const el=$("toast");el.textContent=message;el.classList.add("show");
-clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>el.classList.remove("show"),3500);
-}
-function openScreen(id){
-document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
-$(id).classList.add("active");
-if(id==="alertsScreen")loadAlerts();
-if(id==="feedScreen")loadPosts();
-if(id==="settingsScreen")updateAccount();
-}
-function closeScreens(){
-document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
-document.querySelectorAll(".navbar button").forEach(b=>b.classList.remove("active"));
-document.querySelector(".navbar button").classList.add("active");
-setTimeout(()=>map.resize(),100);
+function toast(message){
+ const el=$("toast");
+ el.textContent=message;
+ el.classList.add("show");
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>el.classList.remove("show"),3500);
 }
 
-// AUTHENTICATION
-function setAuthMode(mode){
-authMode=mode;
-$("loginTab").classList.toggle("active",mode==="login");
-$("signupTab").classList.toggle("active",mode==="signup");
-$("signupNameBox").classList.toggle("hidden",mode!=="signup");
-$("authButton").textContent=mode==="login"?"Login":"Create account";
-$("authMessage").textContent="";
-}
-function openAuth(){setAuthMode("login");$("authScreen").style.display="block";}
-function closeAuth(){$("authScreen").style.display="none";}
-function accountAction(){if(currentUser)signOut();else openAuth();}
-
-async function submitAuth(){
-const email=$("authEmail").value.trim(),password=$("authPassword").value,name=$("authName").value.trim();
-if(!email||!password){$("authMessage").textContent="Enter your email and password.";return;}
-if(authMode==="signup"&&!name){$("authMessage").textContent="Enter a display name.";return;}
-if(authMode==="signup"&&password.length<6){$("authMessage").textContent="Password must be at least 6 characters.";return;}
-const button=$("authButton");button.disabled=true;button.textContent="Please wait...";
-try{
-let result;
-if(authMode==="signup"){
-result=await db.auth.signUp({email,password,options:{data:{display_name:name}}});
-}else{
-result=await db.auth.signInWithPassword({email,password});
-}
-if(result.error)throw result.error;
-if(authMode==="signup"&&!result.data.session){
-$("authMessage").textContent="Account created! Check your email to confirm your account, then log in.";
-return;
-}
-currentUser=result.data.user;closeAuth();showToast("Welcome to StormScope!");
-updateAccount();renderFeedAccess();await loadPosts();
-}catch(error){$("authMessage").textContent=error.message||"Authentication failed.";}
-finally{button.disabled=false;button.textContent=authMode==="login"?"Login":"Create account";}
-}
-async function signOut(){
-const {error}=await db.auth.signOut();
-if(error){showToast(error.message);return;}
-currentUser=null;updateAccount();renderFeedAccess();await loadPosts();
-showToast("Signed out. Public reports remain available.");closeScreens();
-}
-function updateAccount(){
-$("accountName").textContent=currentUser?(currentUser.user_metadata?.display_name||currentUser.email||"Signed in"):"Browsing as a guest";
-$("accountEmail").textContent=currentUser?.email||"No account needed to browse.";
-const button=$("accountButton");if(button)button.textContent=currentUser?"Sign out":"Login / Create account";
-}
-function renderFeedAccess(){
-$("postForm").classList.toggle("hidden",!currentUser);
-$("guestUploadNotice").classList.toggle("hidden",!!currentUser);
-}
-async function checkAuth(){
-const {data,error}=await db.auth.getSession();
-if(error)console.error(error);
-currentUser=data.session?.user||null;
-closeAuth();updateAccount();renderFeedAccess();await loadPosts();
-}
-db.auth.onAuthStateChange((event,session)=>{
-currentUser=session?.user||null;closeAuth();updateAccount();renderFeedAccess();
-if($("feedScreen").classList.contains("active"))loadPosts();
-});
-
-// SPOTTER FEED
-function previewPhoto(input){
-const file=input.files?.[0],preview=$("photoPreview");
-if(!file){preview.style.display="none";return;}
-if(!file.type.startsWith("image/")){input.value="";showToast("Please select an image.");return;}
-if(file.size>8*1024*1024){input.value="";showToast("Photo must be smaller than 8 MB.");return;}
-preview.src=URL.createObjectURL(file);preview.style.display="block";
-}
-async function publishPost(){
-if(!currentUser){openAuth();showToast("Log in or create a free account to upload a report.");return;}
-const category=$("postCategory").value,description=$("postDescription").value.trim();
-const location=$("postLocation").value.trim(),observedAt=$("observedAt").value,file=$("postPhoto").files?.[0];
-if(!description||!location||!file){showToast("Description, location and a photo are required.");return;}
-if(!file.type.startsWith("image/")||file.size>8*1024*1024){showToast("Choose an image smaller than 8 MB.");return;}
-const button=$("publishButton");button.disabled=true;button.textContent="Uploading photo...";
-try{
-const extension=(file.name.split(".").pop()||"jpg").toLowerCase();
-const safeExtension=/^[a-z0-9]+$/.test(extension)?extension:"jpg";
-const path=currentUser.id+"/"+crypto.randomUUID()+"."+safeExtension;
-const upload=await db.storage.from("spotter-media").upload(path,file,{contentType:file.type,upsert:false});
-if(upload.error)throw upload.error;
-const displayName=currentUser.user_metadata?.display_name||currentUser.email.split("@")[0];
-button.textContent="Publishing report...";
-const {error}=await db.from("spotter_posts").insert({
-user_id:currentUser.id,display_name:displayName,category,description,location,
-observed_at:observedAt?new Date(observedAt).toISOString():new Date().toISOString(),
-media_path:path,media_type:"image",verified:false
-});
-if(error){await db.storage.from("spotter-media").remove([path]);throw error;}
-$("postDescription").value="";$("postLocation").value="";$("postPhoto").value="";
-$("observedAt").value="";$("photoPreview").style.display="none";
-showToast("Your weather report was published!");await loadPosts();
-}catch(error){console.error(error);showToast("Could not publish: "+error.message);}
-finally{button.disabled=false;button.textContent="📤 Publish weather report";}
-}
-function getPhotoURL(path){
-if(!path)return "";
-if(/^https?:\/\//i.test(path))return path;
-return db.storage.from("spotter-media").getPublicUrl(path).data.publicUrl;
-}
-async function loadPosts(){
-$("feedStatus").textContent="Loading public spotter reports...";$("postList").innerHTML="";
-try{
-const {data,error}=await db.from("spotter_posts").select("*").order("created_at",{ascending:false}).limit(40);
-if(error)throw error;
-if(!data?.length){
-$("feedStatus").textContent="";
-$("postList").innerHTML='<div class="empty"><strong>No reports yet</strong>Be the first to share a weather observation!</div>';return;
-}
-$("feedStatus").textContent=data.length+" recent reports";
-const ids=data.map(p=>p.id);
-const {data:comments,error:commentError}=await db.from("spotter_comments").select("*").in("post_id",ids).order("created_at",{ascending:true});
-if(commentError)console.warn("Comments:",commentError);
-commentsCache={};
-(comments||[]).forEach(c=>{if(!commentsCache[c.post_id])commentsCache[c.post_id]=[];commentsCache[c.post_id].push(c);});
-$("postList").innerHTML=data.map(post=>{
-const image=getPhotoURL(post.media_path);
-const commentsHTML=(commentsCache[post.id]||[]).map(c=>`<div class="comment"><strong>${escapeHTML(c.display_name)}</strong>${escapeHTML(c.comment)}</div>`).join("");
-const date=post.created_at?new Date(post.created_at).toLocaleString():"";
-return `
-<article class="post">
-<div class="post-header">
-<div class="avatar">${escapeHTML((post.display_name||"S").charAt(0).toUpperCase())}</div>
-<div style="flex:1;min-width:0"><div class="post-author">${escapeHTML(post.display_name||"StormScope Spotter")}</div><div class="post-time">${escapeHTML(date)}</div></div>
-<span class="post-category">${escapeHTML(post.category)}</span>
-</div>
-<div class="post-description">${escapeHTML(post.description)}</div>
-${image?`<img class="post-photo" src="${escapeHTML(image)}" alt="Spotter weather report" loading="lazy">`:""}
-<div class="post-location">📍 ${escapeHTML(post.location||"Location not listed")}</div>
-<div class="post-actions"><span class="small">💬 ${(commentsCache[post.id]||[]).length} comments</span><span class="small">${post.verified?"✓ Verified":"Community report"}</span></div>
-<div class="comment-area">
-<div id="comments-${post.id}">${commentsHTML||'<div class="small">No comments yet.</div>'}</div>
-${currentUser?`<div class="comment-form"><input id="comment-${post.id}" placeholder="Write a comment..." maxlength="500"><button onclick="addComment('${post.id}')">Send</button></div>`:'<p class="small">Log in to comment.</p>'}
-</div>
-</article>`;
-}).join("");
-}catch(error){
-console.error(error);$("feedStatus").textContent="Could not load reports.";
-$("postList").innerHTML=`<div class="card"><p>${escapeHTML(error.message)}</p><button onclick="loadPosts()">Try again</button></div>`;
-}
-}
-async function addComment(postId){
-if(!currentUser){openAuth();showToast("Log in or create a free account to comment.");return;}
-const input=$("comment-"+postId),comment=input.value.trim();if(!comment)return;
-const name=currentUser.user_metadata?.display_name||currentUser.email.split("@")[0];
-const {error}=await db.from("spotter_comments").insert({post_id:postId,user_id:currentUser.id,display_name:name,comment});
-if(error){showToast("Comment failed: "+error.message);return;}
-input.value="";showToast("Comment added!");await loadPosts();
+/* NAVIGATION */
+function showScreen(id,nav){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll(".nav-button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.nav===nav);
+ });
+ if(id==="radarScreen")setTimeout(()=>map.resize(),100);
+ if(id==="warningsScreen")loadAlerts();
+ if(id==="networkScreen")loadPosts();
+ if(id==="moreScreen")updateAccount();
+ window.scrollTo({top:0,behavior:"smooth"});
 }
 
-// MAP
+/* WEATHER */
+let weatherLat=30.2672;
+let weatherLon=-97.7431;
+
+function weatherDescription(code){
+ if(code===0)return ["Clear sky","☀️"];
+ if([1,2].includes(code))return ["Partly cloudy","🌤️"];
+ if(code===3)return ["Cloudy","☁️"];
+ if([45,48].includes(code))return ["Fog","🌫️"];
+ if([51,53,55,56,57].includes(code))return ["Drizzle","🌦️"];
+ if([61,63,65,66,67,80,81,82].includes(code))return ["Rain","🌧️"];
+ if([71,73,75,77,85,86].includes(code))return ["Snow","❄️"];
+ if([95,96,99].includes(code))return ["Thunderstorm","⛈️"];
+ return ["Current conditions","🌤️"];
+}
+
+async function loadWeather(){
+ try{
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${weatherLat}&longitude=${weatherLon}&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto`;
+  const r=await fetch(url);
+  if(!r.ok)throw new Error("Weather unavailable");
+  const d=await r.json();
+  const c=d.current;
+  const desc=weatherDescription(c.weather_code);
+  $("temperature").textContent=Math.round(c.temperature_2m)+"°";
+  $("condition").textContent=desc[0];
+  $("weatherIcon").textContent=desc[1];
+  $("wind").textContent=Math.round(c.wind_speed_10m)+" mph";
+  $("humidity").textContent=c.relative_humidity_2m+"%";
+  $("precip").textContent=Number(c.precipitation).toFixed(2)+" in";
+  $("weatherUpdated").textContent="Weather data updated "+new Date(c.time).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+ }catch(e){
+  $("condition").textContent="Weather unavailable";
+  $("weatherUpdated").textContent="Weather data could not be loaded.";
+ }
+}
+
+function useMyLocation(){
+ if(!navigator.geolocation){
+  toast("Location is not available on this device.");
+  return;
+ }
+ navigator.geolocation.getCurrentPosition(pos=>{
+  weatherLat=pos.coords.latitude;
+  weatherLon=pos.coords.longitude;
+  $("weatherPlace").textContent="Your location";
+  loadWeather();
+  if(map)map.flyTo({center:[weatherLon,weatherLat],zoom:7});
+  toast("Weather updated for your location.");
+ },()=>{
+  toast("Location permission was not granted. Showing Austin weather.");
+ });
+}
+
+/* MAP */
 map=new maplibregl.Map({
-container:"map",center:[-97.7431,30.2672],zoom:6,
-style:{version:8,sources:{osm:{type:"raster",tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,attribution:"© OpenStreetMap contributors"}},
-layers:[
-{id:"background",type:"background",paint:{"background-color":"#17232d"}},
-{id:"osm",type:"raster",source:"osm",paint:{"raster-saturation":-0.72,"raster-contrast":0.12,"raster-brightness-min":0.05,"raster-brightness-max":0.82,"raster-fade-duration":250}}
-]}
+ container:"map",
+ center:[-97.7431,30.2672],
+ zoom:5,
+ style:{
+  version:8,
+  sources:{
+   osm:{
+    type:"raster",
+    tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+    tileSize:256,
+    attribution:"© OpenStreetMap contributors"
+   }
+  },
+  layers:[
+   {id:"background",type:"background",paint:{"background-color":"#080d13"}},
+   {id:"osm",type:"raster",source:"osm",paint:{
+    "raster-saturation":-1,
+    "raster-contrast":0.3,
+    "raster-brightness-min":0,
+    "raster-brightness-max":0.44,
+    "raster-fade-duration":250
+   }}
+  ]
+ }
 });
+map.addControl(new maplibregl.NavigationControl({showCompass:true}),"top-right");
+
 map.on("load",()=>{
-map.addSource("radar",{type:"raster",tiles:["https://tilecache.rainviewer.com/v2/radar/nowcast/256/{z}/{x}/{y}/2/1_1.png"],tileSize:256,attribution:"RainViewer"});
-map.addLayer({id:"radar-layer",type:"raster",source:"radar",paint:{"raster-opacity":0.78,"raster-fade-duration":500,"raster-resampling":"linear"}});
-map.addSource("alerts",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
-map.addLayer({id:"alert-fill",type:"fill",source:"alerts",paint:{"fill-color":["match",["get","severity"],"Extreme","#e52b37","Severe","#f07832","Moderate","#e5c341","Minor","#4c9be8","#e5c341"],"fill-opacity":0.10}});
-map.addLayer({id:"alert-outline",type:"line",source:"alerts",paint:{"line-color":["match",["get","severity"],"Extreme","#ff3848","Severe","#ff873b","Moderate","#f1d04c","Minor","#62aaff","#e5c341"],"line-width":2}});
-loadRadar();loadAlerts();
+ map.addSource("radar",{
+  type:"raster",
+  tiles:["https://tilecache.rainviewer.com/v2/radar/nowcast/256/{z}/{x}/{y}/2/1_1.png"],
+  tileSize:256
+ });
+ map.addLayer({
+  id:"radar-layer",type:"raster",source:"radar",
+  paint:{"raster-opacity":0.84,"raster-fade-duration":500}
+ });
+ map.addSource("alerts",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
+ map.addLayer({
+  id:"alert-fill",type:"fill",source:"alerts",
+  paint:{"fill-color":"#f2bd42","fill-opacity":0.08}
+ });
+ map.addLayer({
+  id:"alert-outline",type:"line",source:"alerts",
+  paint:{"line-color":"#ffcc45","line-width":2}
+ });
+ loadRadar();
+ loadAlerts();
 });
+
+/* RADAR TIMELINE */
 async function loadRadar(){
-try{
-$("radarStatus").textContent="UPDATING";
-const r=await fetch("https://api.rainviewer.com/public/weather-maps.json");
-if(!r.ok)throw new Error("Radar unavailable");
-const data=await r.json();
-radarFrames=(data.radar?.past||[]).concat(data.radar?.nowcast||[]);
-if(!radarFrames.length)throw new Error("No frames");
-$("timeline").max=radarFrames.length-1;setRadarFrame(radarFrames.length-1);
-$("radarStatus").textContent="RAINVIEWER";
-}catch(e){$("radarStatus").textContent="FEED UNAVAILABLE";}
+ try{
+  $("radarStatus").textContent="UPDATING";
+  const r=await fetch("https://api.rainviewer.com/public/weather-maps.json");
+  if(!r.ok)throw new Error("Radar unavailable");
+  const d=await r.json();
+  radarFrames=(d.radar?.past||[]).concat(d.radar?.nowcast||[]);
+  if(!radarFrames.length)throw new Error("No radar frames");
+  $("timeline").max=radarFrames.length-1;
+  setRadarFrame(radarFrames.length-1);
+  $("radarStatus").textContent="RAINVIEWER";
+ }catch(e){
+  $("radarStatus").textContent="FEED UNAVAILABLE";
+ }
 }
-function setRadarFrame(index){
-if(!radarFrames.length)return;
-frameIndex=Math.max(0,Math.min(Number(index),radarFrames.length-1));
-const frame=radarFrames[frameIndex],source=map.getSource("radar");
-if(source)source.setTiles(["https://tilecache.rainviewer.com"+frame.path+"/256/{z}/{x}/{y}/2/1_1.png"]);
-$("timeline").value=frameIndex;
-$("frameTime").textContent=new Date(frame.time*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+function setRadarFrame(i){
+ if(!radarFrames.length)return;
+ frameIndex=Math.max(0,Math.min(Number(i),radarFrames.length-1));
+ const frame=radarFrames[frameIndex];
+ const source=map.getSource("radar");
+ if(source){
+  source.setTiles(["https://tilecache.rainviewer.com"+frame.path+"/256/{z}/{x}/{y}/2/1_1.png"]);
+ }
+ $("timeline").value=frameIndex;
+ $("frameTime").textContent=new Date(frame.time*1000).toLocaleTimeString();
 }
 function selectFrame(v){stopPlay();setRadarFrame(v)}
 function previousFrame(){stopPlay();setRadarFrame(frameIndex-1)}
 function nextFrame(){stopPlay();setRadarFrame(frameIndex+1)}
 function togglePlay(){
-if(playTimer){stopPlay();return;}
-if(!radarFrames.length){showToast("Radar is loading.");return;}
-$("playButton").textContent="Ⅱ";
-playTimer=setInterval(()=>setRadarFrame(frameIndex>=radarFrames.length-1?0:frameIndex+1),850);
+ if(playTimer){stopPlay();return;}
+ if(!radarFrames.length){toast("Radar is still loading.");return;}
+ $("playButton").textContent="Ⅱ";
+ playTimer=setInterval(()=>{
+  setRadarFrame(frameIndex>=radarFrames.length-1?0:frameIndex+1);
+ },850);
 }
-function stopPlay(){clearInterval(playTimer);playTimer=null;$("playButton").textContent="▶";}
-function goToLocation(name,lon,lat){closeScreens();$("mapLocation").textContent=name.toUpperCase();map.flyTo({center:[lon,lat],zoom:7,duration:1200});}
-function resetView(){goToLocation("Austin, Texas",-97.7431,30.2672);}
-function locateMe(){
-if(!navigator.geolocation){showToast("Location unavailable.");return;}
-navigator.geolocation.getCurrentPosition(pos=>{$("mapLocation").textContent="MY LOCATION";map.flyTo({center:[pos.coords.longitude,pos.coords.latitude],zoom:8});},()=>showToast("Location permission unavailable."));
+function stopPlay(){
+ clearInterval(playTimer);
+ playTimer=null;
+ $("playButton").textContent="▶";
 }
 
-// NATIONAL WEATHER SERVICE ALERTS
+/* NWS ALERTS */
 async function loadAlerts(){
-$("alertCount").textContent="Loading active alerts...";
-try{
-const r=await fetch("https://api.weather.gov/alerts/active?status=actual",{headers:{"Accept":"application/geo+json"}});
-if(!r.ok)throw new Error("NWS unavailable");
-const data=await r.json();alertFeatures=data.features||[];
-if(map.getSource("alerts"))map.getSource("alerts").setData({type:"FeatureCollection",features:alertFeatures});
-$("alertCount").textContent=alertFeatures.length+" active nationwide alerts";
-if(!alertFeatures.length){
-$("alertList").innerHTML='<div class="card"><h3>No active alerts</h3><p>No active alerts were returned by the NWS feed.</p></div>';return;
+ try{
+  $("warningCount").textContent="Loading active alerts...";
+  const r=await fetch("https://api.weather.gov/alerts/active?status=actual",{
+   headers:{"Accept":"application/geo+json"}
+  });
+  if(!r.ok)throw new Error("NWS unavailable");
+  const d=await r.json();
+  alertFeatures=d.features||[];
+  $("alertTotal").textContent=alertFeatures.length.toLocaleString();
+  $("warningCount").textContent=alertFeatures.length+" active nationwide alerts";
+  if(map.getSource("alerts")){
+   map.getSource("alerts").setData({type:"FeatureCollection",features:alertFeatures});
+  }
+  if(!alertFeatures.length){
+   $("warningList").innerHTML='<div class="card"><h3>No active alerts</h3><p>No active alerts were returned by the NWS.</p></div>';
+   return;
+  }
+  $("warningList").innerHTML=alertFeatures.slice(0,100).map((f,i)=>{
+   const p=f.properties||{};
+   const sev=(p.severity||"").toLowerCase();
+   return `<article class="alert">
+    <span class="severity ${escapeHTML(sev)}">${escapeHTML(p.severity||"Alert")}</span>
+    <h3>${escapeHTML(p.event||"Weather Alert")}</h3>
+    <p><strong>Area:</strong> ${escapeHTML(p.areaDesc||"Not listed")}</p>
+    <p>${escapeHTML(p.headline||p.description||"No additional details.")}</p>
+    <p><strong>Expires:</strong> ${p.expires?escapeHTML(new Date(p.expires).toLocaleString()):"Not listed"}</p>
+    <button onclick="zoomToAlert(${i})">VIEW WARNING AREA ↗</button>
+   </article>`;
+  }).join("");
+ }catch(e){
+  $("warningCount").textContent="Unable to load NWS alerts.";
+  $("alertTotal").textContent="--";
+  $("warningList").innerHTML='<div class="card"><p>The alert feed is temporarily unavailable.</p><a href="https://www.weather.gov/" style="color:#80c7ff">Visit weather.gov</a></div>';
+ }
 }
-$("alertList").innerHTML=alertFeatures.slice(0,100).map((f,i)=>{
-const p=f.properties||{};
-return `<article class="alert-card">
-<span class="severity ${escapeHTML((p.severity||"").toLowerCase())}">${escapeHTML(p.severity||"Alert")}</span>
-<h3>${escapeHTML(p.event||"Weather Alert")}</h3>
-<p><strong>Area:</strong> ${escapeHTML(p.areaDesc||"Not listed")}</p>
-<p>${escapeHTML(p.headline||p.description||"No details available.")}</p>
-<p><strong>Expires:</strong> ${p.expires?escapeHTML(new Date(p.expires).toLocaleString()):"Not listed"}</p>
-<button onclick="zoomToAlert(${i})">View warning area ↗</button>
-</article>`;
-}).join("");
-}catch(error){
-$("alertCount").textContent="Alert feed unavailable.";
-$("alertList").innerHTML='<div class="card"><h3>Unable to load alerts</h3><p>Try refreshing or visit weather.gov.</p><a href="https://www.weather.gov/" style="color:#79baff">National Weather Service</a></div>';
+function zoomToAlert(i){
+ const f=alertFeatures[i];
+ if(!f?.geometry){toast("Warning boundary unavailable.");return;}
+ const bounds=new maplibregl.LngLatBounds();
+ function add(c){
+  if(typeof c[0]==="number")bounds.extend(c);
+  else c.forEach(add);
+ }
+ function visit(g){
+  if(!g)return;
+  if(g.type==="GeometryCollection")g.geometries.forEach(visit);
+  else if(g.coordinates)add(g.coordinates);
+ }
+ visit(f.geometry);
+ if(!bounds.isEmpty()){
+  showScreen("radarScreen","radar");
+  map.fitBounds(bounds,{padding:50,maxZoom:9,duration:1200});
+ }
 }
+
+/* LOGIN AND SIGNUP */
+function openAuth(){setAuthMode("login");$("authScreen").style.display="block";}
+function closeAuth(){$("authScreen").style.display="none";}
+function setAuthMode(mode){
+ authMode=mode;
+ $("loginTab").classList.toggle("active",mode==="login");
+ $("signupTab").classList.toggle("active",mode==="signup");
+ $("signupNameBox").classList.toggle("hidden",mode!=="signup");
+ $("authButton").textContent=mode==="login"?"LOGIN":"CREATE ACCOUNT";
+ $("authMessage").textContent="";
 }
-function zoomToAlert(index){
-const feature=alertFeatures[index];
-if(!feature?.geometry){showToast("Warning boundary unavailable for this alert.");return;}
-const bounds=new maplibregl.LngLatBounds();
-function addCoords(coords){if(typeof coords[0]==="number")bounds.extend(coords);else coords.forEach(addCoords);}
-function visit(g){if(!g)return;if(g.type==="GeometryCollection")g.geometries.forEach(visit);else if(g.coordinates)addCoords(g.coordinates);}
-visit(feature.geometry);
-if(!bounds.isEmpty()){closeScreens();map.fitBounds(bounds,{padding:65,maxZoom:9,duration:1200});showToast("Showing warning area.");}
+async function submitAuth(){
+ const email=$("authEmail").value.trim();
+ const password=$("authPassword").value;
+ const name=$("authName").value.trim();
+ if(!email||!password){$("authMessage").textContent="Enter your email and password.";return;}
+ if(authMode==="signup"&&!name){$("authMessage").textContent="Enter a display name.";return;}
+ if(authMode==="signup"&&password.length<6){$("authMessage").textContent="Password must be at least 6 characters.";return;}
+ const button=$("authButton");
+ button.disabled=true;
+ button.textContent="PLEASE WAIT...";
+ try{
+  let result;
+  if(authMode==="signup"){
+   result=await db.auth.signUp({
+    email,password,
+    options:{data:{display_name:name}}
+   });
+  }else{
+   result=await db.auth.signInWithPassword({email,password});
+  }
+  if(result.error)throw result.error;
+  if(authMode==="signup"&&!result.data.session){
+   $("authMessage").textContent="Account created! Check your email to confirm, then log in.";
+   return;
+  }
+  currentUser=result.data.user;
+  closeAuth();
+  updateAccount();
+  renderFeedAccess();
+  loadPosts();
+  toast("Welcome to StormScope!");
+ }catch(e){
+  $("authMessage").textContent=e.message||"Authentication failed.";
+ }finally{
+  button.disabled=false;
+  button.textContent=authMode==="login"?"LOGIN":"CREATE ACCOUNT";
+ }
 }
+async function signOut(){
+ const {error}=await db.auth.signOut();
+ if(error){toast(error.message);return;}
+ currentUser=null;
+ updateAccount();
+ renderFeedAccess();
+ loadPosts();
+ toast("You have signed out.");
+}
+function accountAction(){
+ if(currentUser)signOut();
+ else openAuth();
+}
+function updateAccount(){
+ $("accountName").textContent=currentUser?
+  (currentUser.user_metadata?.display_name||currentUser.email):
+  "Browsing as a guest";
+ $("accountEmail").textContent=currentUser?.email||"No account needed to browse.";
+ $("accountButton").textContent=currentUser?"SIGN OUT":"LOGIN / CREATE ACCOUNT";
+}
+function renderFeedAccess(){
+ $("postForm").classList.toggle("hidden",!currentUser);
+ $("guestNotice").classList.toggle("hidden",!!currentUser);
+}
+async function checkAuth(){
+ const {data}=await db.auth.getSession();
+ currentUser=data.session?.user||null;
+ updateAccount();
+ renderFeedAccess();
+}
+db.auth.onAuthStateChange((event,session)=>{
+ currentUser=session?.user||null;
+ updateAccount();
+ renderFeedAccess();
+});
+
+/* SPOTTER REPORTS */
+function previewPhoto(input){
+ const file=input.files?.[0];
+ if(!file)return;
+ if(!file.type.startsWith("image/")){
+  input.value="";
+  toast("Choose an image.");
+  return;
+ }
+ if(file.size>8*1024*1024){
+  input.value="";
+  toast("Image must be under 8 MB.");
+  return;
+ }
+ $("photoPreview").src=URL.createObjectURL(file);
+ $("photoPreview").style.display="block";
+}
+function photoURL(path){
+ if(!path)return "";
+ if(/^https?:\/\//i.test(path))return path;
+ return db.storage.from("spotter-media").getPublicUrl(path).data.publicUrl;
+}
+async function publishPost(){
+ if(!currentUser){openAuth();return;}
+ const description=$("postDescription").value.trim();
+ const location=$("postLocation").value.trim();
+ const file=$("postPhoto").files?.[0];
+ if(!description||!location||!file){
+  toast("Description, location and a photo are required.");
+  return;
+ }
+ if(!file.type.startsWith("image/")||file.size>8*1024*1024){
+  toast("Choose an image under 8 MB.");
+  return;
+ }
+ const button=$("publishButton");
+ button.disabled=true;
+ button.textContent="UPLOADING...";
+ try{
+  const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
+  const safeExt=/^[a-z0-9]+$/.test(ext)?ext:"jpg";
+  const path=currentUser.id+"/"+crypto.randomUUID()+"."+safeExt;
+  const up=await db.storage.from("spotter-media").upload(path,file,{contentType:file.type});
+  if(up.error)throw up.error;
+  const name=currentUser.user_metadata?.display_name||currentUser.email.split("@")[0];
+  const {error}=await db.from("spotter_posts").insert({
+   user_id:currentUser.id,
+   display_name:name,
+   category:$("postCategory").value,
+   description,
+   location,
+   observed_at:new Date().toISOString(),
+   media_path:path,
+   media_type:"image",
+   verified:false
+  });
+  if(error){
+   await db.storage.from("spotter-media").remove([path]);
+   throw error;
+  }
+  $("postDescription").value="";
+  $("postLocation").value="";
+  $("postPhoto").value="";
+  $("photoPreview").style.display="none";
+  toast("Weather report published!");
+  loadPosts();
+ }catch(e){
+  toast("Upload failed: "+e.message);
+ }finally{
+  button.disabled=false;
+  button.textContent="PUBLISH REPORT";
+ }
+}
+async function loadPosts(){
+ $("feedStatus").textContent="Loading public reports...";
+ try{
+  const {data,error}=await db.from("spotter_posts")
+   .select("*").order("created_at",{ascending:false}).limit(40);
+  if(error)throw error;
+  if(!data?.length){
+   $("feedStatus").textContent="No reports yet.";
+   $("postList").innerHTML='<div class="card"><h3>No reports yet</h3><p>Community reports will appear here.</p></div>';
+   return;
+  }
+  $("feedStatus").textContent=data.length+" recent reports";
+  const ids=data.map(p=>p.id);
+  const c=await db.from("spotter_comments")
+   .select("*").in("post_id",ids).order("created_at",{ascending:true});
+  const comments=c.data||[];
+  $("postList").innerHTML=data.map(post=>{
+   const postComments=comments.filter(x=>x.post_id===post.id);
+   const commentsHTML=postComments.map(x=>
+    `<div class="comment"><strong>${escapeHTML(x.display_name)}</strong>${escapeHTML(x.comment)}</div>`
+   ).join("");
+   const name=post.display_name||"StormScope Spotter";
+   return `<article class="post">
+    <div class="post-head">
+     <div class="avatar">${escapeHTML(name.charAt(0).toUpperCase())}</div>
+     <div>
+      <div class="post-name">${escapeHTML(name)}</div>
+      <div class="post-date">${post.created_at?escapeHTML(new Date(post.created_at).toLocaleString()):""}</div>
+     </div>
+    </div>
+    <div class="post-text"><strong>${escapeHTML(post.category)}</strong><br>${escapeHTML(post.description)}</div>
+    ${post.media_path?`<img class="post-photo" src="${escapeHTML(photoURL(post.media_path))}" alt="Spotter report photo" loading="lazy">`:""}
+    <div class="post-location">📍 ${escapeHTML(post.location||"Location not listed")}</div>
+    <div class="comment-area">
+     <div>${commentsHTML||'<div class="small">No comments yet.</div>'}</div>
+     ${currentUser?
+      `<div class="comment-form">
+       <input id="comment-${post.id}" placeholder="Write a comment..." maxlength="500">
+       <button class="action-button" onclick="addComment('${post.id}')">Send</button>
+      </div>`:
+      '<p class="small">Log in to comment.</p>'}
+    </div>
+   </article>`;
+  }).join("");
+ }catch(e){
+  $("feedStatus").textContent="Could not load reports: "+e.message;
+ }
+}
+async function addComment(postId){
+ if(!currentUser){openAuth();return;}
+ const input=$("comment-"+postId);
+ const comment=input.value.trim();
+ if(!comment)return;
+ const name=currentUser.user_metadata?.display_name||currentUser.email.split("@")[0];
+ const {error}=await db.from("spotter_comments").insert({
+  post_id:postId,user_id:currentUser.id,display_name:name,comment
+ });
+ if(error){toast("Comment failed: "+error.message);return;}
+ toast("Comment added!");
+ loadPosts();
+}
+
+/* STARTUP */
+checkAuth();
+loadWeather();
+setInterval(loadWeather,5*60*1000);
 setInterval(loadRadar,5*60*1000);
 setInterval(loadAlerts,3*60*1000);
-
-(async()=>{await checkAuth();})();
 </script>
 </body>
 </html>
