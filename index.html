@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080d14">
+<meta name="description" content="StormScope Weather Radar, Severe Weather Alerts and Spotter Network.">
+
+<!-- IPHONE APP SUPPORT -->
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="StormScope">
+
 <title>StormScope — Weather Radar & Alerts</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,21 +39,32 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
-  margin:0;background:var(--bg);color:var(--text);
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
   font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   -webkit-font-smoothing:antialiased;
+  min-height:100vh;
 }
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 button:active{transform:scale(.98)}
 button:disabled{opacity:.5;cursor:not-allowed}
 .hidden{display:none!important}
-main{padding-bottom:115px;max-width:850px;margin:auto}
+main{
+  padding-bottom:115px;
+  max-width:850px;
+  margin:auto;
+}
 
 /* BRAND HEADER */
 .header{
-  position:sticky;top:0;z-index:20;
-  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;
+  top:0;
+  z-index:20;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
   padding:13px 17px;
   min-height:82px;
   background:rgba(13,21,32,.94);
@@ -53,33 +73,56 @@ main{padding-bottom:115px;max-width:850px;margin:auto}
 }
 .brand{display:flex;align-items:center;gap:12px}
 .brand-icon{
-  height:53px;width:53px;border-radius:17px;
-  display:grid;place-items:center;font-size:29px;
+  height:53px;
+  width:53px;
+  border-radius:17px;
+  display:grid;
+  place-items:center;
+  font-size:29px;
   background:linear-gradient(145deg,#55cbbb,#2677ae);
   box-shadow:0 5px 22px #1c9c9a38;
 }
 .brand-title{font-size:20px;font-weight:900;letter-spacing:1.5px}
 .brand-subtitle{font-size:10px;letter-spacing:3.5px;color:#9aabba;margin-top:3px}
 .live-pill{
-  display:flex;align-items:center;gap:7px;
-  color:var(--green);font-size:10px;font-weight:800;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:var(--green);
+  font-size:10px;
+  font-weight:800;
   letter-spacing:.8px;
 }
-.live-dot{height:8px;width:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #55d99b}
+.live-dot{
+  height:8px;
+  width:8px;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 12px #55d99b;
+}
 
 /* SCREENS */
 .screen{display:none;padding:17px 15px;animation:appear .22s ease}
 .screen.active{display:block}
-@keyframes appear{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes appear{
+  from{opacity:.5;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+}
 .eyebrow{
-  font-size:11px;font-weight:900;letter-spacing:3px;
-  color:#9aabba;margin-bottom:13px;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:3px;
+  color:#9aabba;
+  margin-bottom:13px;
 }
 .screen-title{font-size:29px;font-weight:900;letter-spacing:-1px;margin:5px 0}
 .screen-subtitle{font-size:13px;line-height:1.6;color:var(--muted);margin:7px 0 20px}
 .section-heading{
-  font-size:12px;letter-spacing:3px;font-weight:900;
-  color:#9aa9b9;margin:28px 0 15px;
+  font-size:12px;
+  letter-spacing:3px;
+  font-weight:900;
+  color:#9aa9b9;
+  margin:28px 0 15px;
 }
 
 /* HERO */
@@ -88,16 +131,22 @@ main{padding-bottom:115px;max-width:850px;margin:auto}
   border-radius:25px;
   padding:26px 23px;
   min-height:180px;
-  position:relative;overflow:hidden;
+  position:relative;
+  overflow:hidden;
   background:
     radial-gradient(circle at 90% 20%,#386e8233,transparent 35%),
     linear-gradient(125deg,#153a40,#17283f 75%);
   box-shadow:0 12px 35px #0003,inset 0 1px #ffffff0b;
 }
 .hero:after{
-  content:"";position:absolute;width:180px;height:180px;
-  border:1px solid #8ad9d51c;border-radius:50%;
-  right:-65px;bottom:-105px;
+  content:"";
+  position:absolute;
+  width:180px;
+  height:180px;
+  border:1px solid #8ad9d51c;
+  border-radius:50%;
+  right:-65px;
+  bottom:-105px;
   box-shadow:0 0 0 20px #8ad9d508,0 0 0 40px #8ad9d506;
 }
 .hero-kicker{font-size:11px;letter-spacing:4px;color:#b5ded7;font-weight:900}
@@ -105,11 +154,13 @@ main{padding-bottom:115px;max-width:850px;margin:auto}
 .hero p{font-size:15px;line-height:1.65;color:#c3d4df;margin:0;max-width:85%}
 .hero-symbol{position:absolute;right:19px;top:42px;font-size:42px;filter:drop-shadow(0 8px 10px #0006)}
 
-/* WEATHER CARD */
+/* WEATHER */
 .weather-card{
   background:linear-gradient(145deg,#151f2b,#111923);
-  border:1px solid #2b3a4b;border-radius:25px;
-  padding:22px;box-shadow:0 12px 30px #0002;
+  border:1px solid #2b3a4b;
+  border-radius:25px;
+  padding:22px;
+  box-shadow:0 12px 30px #0002;
 }
 .weather-place{font-size:14px;color:#9eafc0;font-weight:600}
 .weather-main{display:flex;justify-content:space-between;align-items:center;margin-top:5px}
@@ -118,24 +169,34 @@ main{padding-bottom:115px;max-width:850px;margin:auto}
 .weather-icon{font-size:60px;filter:drop-shadow(0 6px 15px #0005)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:23px}
 .stat{
-  background:#0b131e;border:1px solid #172433;
-  padding:15px 12px;border-radius:17px;min-width:0;
+  background:#0b131e;
+  border:1px solid #172433;
+  padding:15px 12px;
+  border-radius:17px;
+  min-width:0;
 }
 .stat-value{font-size:22px;font-weight:850;white-space:nowrap}
 .stat-label{font-size:10px;color:#91a1b3;letter-spacing:1px;margin-top:9px;font-weight:700}
 .updated{font-size:11px;color:#8c9bad;margin:20px 0}
 .location-button{
-  width:100%;padding:17px;border-radius:16px;
+  width:100%;
+  padding:17px;
+  border-radius:16px;
   background:linear-gradient(110deg,#1c2a39,#202f40);
-  border:1px solid #35475a;color:white;font-weight:800;font-size:16px;
+  border:1px solid #35475a;
+  color:white;
+  font-weight:800;
+  font-size:16px;
 }
 
-/* DASHBOARD TILES */
+/* DASHBOARD */
 .tile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 .tile{
-  border:1px solid #2b3b4c;border-radius:21px;
+  border:1px solid #2b3b4c;
+  border-radius:21px;
   background:linear-gradient(145deg,#17212d,#121a25);
-  padding:17px;min-height:165px;
+  padding:17px;
+  min-height:165px;
   box-shadow:0 8px 20px #0002;
 }
 .tile-icon{font-size:29px;margin-bottom:13px}
@@ -143,16 +204,24 @@ main{padding-bottom:115px;max-width:850px;margin:auto}
 .tile-value{font-size:30px;font-weight:900;margin:8px 0 3px}
 .tile-detail{font-size:11px;color:#899aab}
 .tile button{
-  margin-top:14px;width:100%;padding:10px;
-  background:#202e3d;border:1px solid #35475a;
-  border-radius:11px;color:#eaf2f8;font-size:11px;font-weight:800;
+  margin-top:14px;
+  width:100%;
+  padding:10px;
+  background:#202e3d;
+  border:1px solid #35475a;
+  border-radius:11px;
+  color:#eaf2f8;
+  font-size:11px;
+  font-weight:800;
 }
 
-/* GENERAL CARDS */
+/* CARDS */
 .card{
-  border:1px solid var(--line);border-radius:19px;
+  border:1px solid var(--line);
+  border-radius:19px;
   background:linear-gradient(145deg,#17212d,#121a25);
-  padding:18px;margin-bottom:13px;
+  padding:18px;
+  margin-bottom:13px;
 }
 .card h3{font-size:16px;margin:0 0 9px}
 .card p{font-size:12px;line-height:1.65;color:var(--muted)}
@@ -160,41 +229,64 @@ main{padding-bottom:115px;max-width:850px;margin:auto}
 .small{font-size:11px;color:var(--muted)}
 .primary{
   background:linear-gradient(110deg,#168d83,#1673a4)!important;
-  border:1px solid #39a99d!important;color:white!important;
+  border:1px solid #39a99d!important;
+  color:white!important;
 }
 .action-button{
-  border:1px solid #35475a;background:#202e3d;
-  border-radius:12px;color:white;padding:11px 14px;font-weight:800;
+  border:1px solid #35475a;
+  background:#202e3d;
+  border-radius:12px;
+  color:white;
+  padding:11px 14px;
+  font-weight:800;
 }
 .full{width:100%}
 
-/* BOTTOM NAV */
+/* NAVIGATION */
 .bottom-nav{
-  position:fixed;z-index:30;bottom:0;left:0;right:0;
-  display:grid;grid-template-columns:repeat(5,1fr);
+  position:fixed;
+  z-index:30;
+  bottom:0;
+  left:0;
+  right:0;
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
   padding:8px 5px calc(8px + env(safe-area-inset-bottom));
   background:rgba(15,24,36,.96);
   backdrop-filter:blur(22px);
   border-top:1px solid #2b3949;
 }
 .nav-button{
-  border:0;background:transparent;color:#91a1b3;
-  border-radius:15px;padding:8px 2px;
-  display:flex;flex-direction:column;align-items:center;gap:5px;
-  font-size:10px;font-weight:800;
+  border:0;
+  background:transparent;
+  color:#91a1b3;
+  border-radius:15px;
+  padding:8px 2px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+  font-size:10px;
+  font-weight:800;
 }
 .nav-icon{font-size:23px}
 .nav-button.active{background:#203b3a;color:#6edbb1}
 
 /* RADAR */
 #map{
-  width:100%;height:53vh;min-height:330px;
-  background:#080d13;border:1px solid #2a3a4b;border-radius:18px;overflow:hidden;
+  width:100%;
+  height:53vh;
+  min-height:330px;
+  background:#080d13;
+  border:1px solid #2a3a4b;
+  border-radius:18px;
+  overflow:hidden;
 }
 .radar-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .radar-tools button{flex:1;min-width:90px}
 .radar-legend{
-  height:11px;border-radius:20px;
+  height:11px;
+  border-radius:20px;
   background:linear-gradient(90deg,#1b9d42,#a6d53a,#f2e42c,#f39b24,#e73528,#b32acb);
   margin:15px 0 7px;
 }
@@ -204,17 +296,25 @@ main{padding-bottom:115px;max-width:850px;margin:auto}
 .timeline button{padding:9px 13px}
 input[type=range]{accent-color:#55d5c0}
 
-/* WARNINGS */
+/* ALERTS */
 .alert{
-  background:#eaf0f5;color:#111923;
-  border-radius:16px;padding:16px;margin-bottom:12px;
+  background:#eaf0f5;
+  color:#111923;
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:12px;
   border:1px solid #c8d4df;
 }
 .alert h3{color:#121b27;font-size:16px;margin:10px 0}
 .alert p{color:#3d4c5a;font-size:11px;line-height:1.5}
 .severity{
-  display:inline-block;border-radius:5px;padding:5px 8px;
-  background:#e4b52f;color:#211b09;font-size:9px;font-weight:900;
+  display:inline-block;
+  border-radius:5px;
+  padding:5px 8px;
+  background:#e4b52f;
+  color:#211b09;
+  font-size:9px;
+  font-weight:900;
 }
 .severity.extreme,.severity.severe{background:#c52d3c;color:white}
 .severity.minor{background:#4a8ccc;color:white}
@@ -222,28 +322,43 @@ input[type=range]{accent-color:#55d5c0}
 
 /* NETWORK */
 .feed-banner{
-  border-radius:19px;padding:20px;
+  border-radius:19px;
+  padding:20px;
   background:linear-gradient(120deg,#173e44,#1c2d49);
-  border:1px solid #32636a;margin-bottom:18px;
+  border:1px solid #32636a;
+  margin-bottom:18px;
 }
 .feed-banner h2{font-size:19px;margin:0 0 7px}
 .feed-banner p{font-size:12px;color:#c1d3dc;margin:0;line-height:1.5}
 input,textarea,select{
-  display:block;width:100%;background:#0c141e;color:white;
-  border:1px solid #344456;border-radius:11px;
-  padding:12px;margin:7px 0 14px;outline:none;
+  display:block;
+  width:100%;
+  background:#0c141e;
+  color:white;
+  border:1px solid #344456;
+  border-radius:11px;
+  padding:12px;
+  margin:7px 0 14px;
+  outline:none;
 }
 input:focus,textarea:focus,select:focus{border-color:var(--teal)}
 textarea{min-height:95px;resize:vertical}
 label{font-size:10px;color:#9cabbc;font-weight:800;letter-spacing:.8px}
 .post{
-  background:#121c28;border:1px solid #29394b;
-  border-radius:17px;margin:14px 0;overflow:hidden;
+  background:#121c28;
+  border:1px solid #29394b;
+  border-radius:17px;
+  margin:14px 0;
+  overflow:hidden;
 }
 .post-head{display:flex;align-items:center;gap:10px;padding:13px}
 .avatar{
-  width:39px;height:39px;border-radius:50%;
-  display:grid;place-items:center;font-weight:900;
+  width:39px;
+  height:39px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font-weight:900;
   background:linear-gradient(145deg,#55cbbb,#2677ae);
 }
 .post-name{font-size:12px;font-weight:850}
@@ -261,12 +376,21 @@ label{font-size:10px;color:#9cabbc;font-weight:800;letter-spacing:.8px}
 
 /* ACCOUNT */
 #authScreen{
-  position:fixed;inset:0;z-index:100;
-  display:none;overflow:auto;background:#080d14;padding:20px;
+  position:fixed;
+  inset:0;
+  z-index:100;
+  display:none;
+  overflow:auto;
+  background:#080d14;
+  padding:20px;
 }
 .auth-box{
-  max-width:400px;margin:7vh auto;padding:23px;
-  background:#141e2a;border:1px solid #34475b;border-radius:23px;
+  max-width:400px;
+  margin:7vh auto;
+  padding:23px;
+  background:#141e2a;
+  border:1px solid #34475b;
+  border-radius:23px;
 }
 .auth-box h1{text-align:center;font-size:26px}
 .auth-box p{font-size:11px;color:#96a7b9;line-height:1.6}
@@ -274,15 +398,25 @@ label{font-size:10px;color:#9cabbc;font-weight:800;letter-spacing:.8px}
 .auth-tabs button{flex:1}
 .auth-tabs .active{background:#167e69}
 #toast{
-  display:none;position:fixed;z-index:150;
-  bottom:105px;left:50%;transform:translateX(-50%);
-  max-width:90%;width:max-content;
-  background:#26394b;border:1px solid #506b80;
-  color:white;padding:13px 17px;border-radius:13px;
-  font-size:12px;text-align:center;
+  display:none;
+  position:fixed;
+  z-index:150;
+  bottom:105px;
+  left:50%;
+  transform:translateX(-50%);
+  max-width:90%;
+  width:max-content;
+  background:#26394b;
+  border:1px solid #506b80;
+  color:white;
+  padding:13px 17px;
+  border-radius:13px;
+  font-size:12px;
+  text-align:center;
 }
 #toast.show{display:block}
 
+/* IPHONE DISPLAY */
 @media(max-width:390px){
  .brand-title{font-size:18px}
  .brand-subtitle{font-size:9px}
@@ -291,6 +425,10 @@ label{font-size:10px;color:#9cabbc;font-weight:800;letter-spacing:.8px}
  .stat{padding:13px 9px}
  .stat-value{font-size:19px}
  .hero h1{font-size:30px}
+}
+@media(display-mode:standalone){
+ body{padding-top:env(safe-area-inset-top)}
+ .header{top:env(safe-area-inset-top)}
 }
 </style>
 </head>
@@ -310,7 +448,6 @@ label{font-size:10px;color:#9cabbc;font-weight:800;letter-spacing:.8px}
 
 <main>
 
-<!-- HOME -->
 <section class="screen active" id="homeScreen">
   <div class="hero">
     <div class="hero-kicker">WEATHER OPERATIONS</div>
@@ -330,7 +467,6 @@ label{font-size:10px;color:#9cabbc;font-weight:800;letter-spacing:.8px}
       </div>
       <div class="weather-icon" id="weatherIcon">🌤️</div>
     </div>
-
     <div class="stats">
       <div class="stat">
         <div class="stat-value" id="wind">-- mph</div>
@@ -345,7 +481,6 @@ label{font-size:10px;color:#9cabbc;font-weight:800;letter-spacing:.8px}
         <div class="stat-label">PRECIPITATION</div>
       </div>
     </div>
-
     <div class="updated" id="weatherUpdated">Connecting to weather service...</div>
     <button class="location-button" onclick="useMyLocation()">📍 &nbsp; Use my location</button>
   </div>
@@ -383,20 +518,16 @@ label{font-size:10px;color:#9cabbc;font-weight:800;letter-spacing:.8px}
   </div>
 </section>
 
-<!-- RADAR -->
 <section class="screen" id="radarScreen">
   <div class="eyebrow">STORMSCOPE RADAR</div>
   <div class="screen-title">Live Radar</div>
   <div class="screen-subtitle">Explore precipitation and follow active weather systems.</div>
-
   <div id="map"></div>
-
   <div class="radar-tools">
     <button class="action-button" onclick="map.zoomIn()">＋ Zoom in</button>
     <button class="action-button" onclick="map.zoomOut()">− Zoom out</button>
     <button class="action-button" onclick="useMyLocation()">📍 Location</button>
   </div>
-
   <div class="card">
     <div class="row">
       <strong style="font-size:12px">RADAR REFLECTIVITY</strong>
@@ -412,14 +543,12 @@ label{font-size:10px;color:#9cabbc;font-weight:800;letter-spacing:.8px}
     </div>
     <div class="small" id="frameTime">Waiting for radar frames...</div>
   </div>
-
   <div class="card">
     <h3>Radar data</h3>
     <p>StormScope currently uses RainViewer precipitation composite imagery. Individual NEXRAD products such as base velocity and storm-relative velocity require separate radar data connections.</p>
   </div>
 </section>
 
-<!-- WARNINGS -->
 <section class="screen" id="warningsScreen">
   <div class="eyebrow">NATIONAL WEATHER SERVICE</div>
   <div class="screen-title">Weather Warnings</div>
@@ -431,23 +560,19 @@ label{font-size:10px;color:#9cabbc;font-weight:800;letter-spacing:.8px}
   <div id="warningList" style="margin-top:15px"></div>
 </section>
 
-<!-- NETWORK -->
 <section class="screen" id="networkScreen">
   <div class="eyebrow">STORMSCOPE COMMUNITY</div>
   <div class="screen-title">Spotter Network</div>
   <div class="screen-subtitle">Weather observations shared by the StormScope community.</div>
-
   <div class="feed-banner">
     <h2>🌩️ Reports from the field</h2>
     <p>Share weather observations and photos with the community. Never put yourself in danger to collect a report.</p>
   </div>
-
   <div class="card" id="guestNotice">
     <h3>Join the network</h3>
     <p>Browse public reports without an account. Sign in to publish photo reports and comment.</p>
     <button class="primary full" onclick="openAuth()">LOGIN / CREATE ACCOUNT</button>
   </div>
-
   <div class="card hidden" id="postForm">
     <h3>📤 Submit a weather report</h3>
     <label>REPORT CATEGORY</label>
@@ -470,7 +595,6 @@ label{font-size:10px;color:#9cabbc;font-weight:800;letter-spacing:.8px}
     <img id="photoPreview" class="preview" alt="Photo preview">
     <button class="primary full" id="publishButton" onclick="publishPost()">PUBLISH REPORT</button>
   </div>
-
   <div class="row">
     <strong>Latest reports</strong>
     <button class="action-button" onclick="loadPosts()">↻ Refresh</button>
@@ -479,19 +603,16 @@ label{font-size:10px;color:#9cabbc;font-weight:800;letter-spacing:.8px}
   <div id="postList"></div>
 </section>
 
-<!-- MORE -->
 <section class="screen" id="moreScreen">
   <div class="eyebrow">APPLICATION</div>
   <div class="screen-title">More</div>
   <div class="screen-subtitle">Account settings and StormScope information.</div>
-
   <div class="card">
     <h3>👤 Your account</h3>
     <p id="accountName">Browsing as a guest</p>
     <p id="accountEmail">No account needed to browse.</p>
     <button class="primary full" id="accountButton" onclick="accountAction()">LOGIN / CREATE ACCOUNT</button>
   </div>
-
   <div class="card">
     <h3>🌧️ RainViewer</h3>
     <p>Precipitation radar imagery for the StormScope radar display.</p>
@@ -526,7 +647,6 @@ label{font-size:10px;color:#9cabbc;font-weight:800;letter-spacing:.8px}
 
 <div id="toast"></div>
 
-<!-- LOGIN SCREEN -->
 <div id="authScreen">
   <div class="auth-box">
     <button class="action-button full" onclick="closeAuth()">← Back</button>
@@ -551,7 +671,7 @@ label{font-size:10px;color:#9cabbc;font-weight:800;letter-spacing:.8px}
 </div>
 
 <script>
-/* SUPABASE CONNECTION */
+/* SUPABASE */
 const SUPABASE_URL="https://xwmhyrzceriyqkhqdlmo.supabase.co";
 const SUPABASE_KEY="sb_publishable_H_zO0OrfdYA3lVyzqf_8mw_iBn0mdCo";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -585,7 +705,7 @@ function showScreen(id,nav){
  document.querySelectorAll(".nav-button").forEach(b=>{
   b.classList.toggle("active",b.dataset.nav===nav);
  });
- if(id==="radarScreen")setTimeout(()=>map.resize(),100);
+ if(id==="radarScreen"&&map)setTimeout(()=>map.resize(),100);
  if(id==="warningsScreen")loadAlerts();
  if(id==="networkScreen")loadPosts();
  if(id==="moreScreen")updateAccount();
@@ -682,23 +802,29 @@ map.on("load",()=>{
   tileSize:256
  });
  map.addLayer({
-  id:"radar-layer",type:"raster",source:"radar",
+  id:"radar-layer",
+  type:"raster",
+  source:"radar",
   paint:{"raster-opacity":0.84,"raster-fade-duration":500}
  });
  map.addSource("alerts",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
  map.addLayer({
-  id:"alert-fill",type:"fill",source:"alerts",
+  id:"alert-fill",
+  type:"fill",
+  source:"alerts",
   paint:{"fill-color":"#f2bd42","fill-opacity":0.08}
  });
  map.addLayer({
-  id:"alert-outline",type:"line",source:"alerts",
+  id:"alert-outline",
+  type:"line",
+  source:"alerts",
   paint:{"line-color":"#ffcc45","line-width":2}
  });
  loadRadar();
  loadAlerts();
 });
 
-/* RADAR TIMELINE */
+/* RADAR */
 async function loadRadar(){
  try{
   $("radarStatus").textContent="UPDATING";
@@ -754,7 +880,7 @@ async function loadAlerts(){
   alertFeatures=d.features||[];
   $("alertTotal").textContent=alertFeatures.length.toLocaleString();
   $("warningCount").textContent=alertFeatures.length+" active nationwide alerts";
-  if(map.getSource("alerts")){
+  if(map&&map.getSource("alerts")){
    map.getSource("alerts").setData({type:"FeatureCollection",features:alertFeatures});
   }
   if(!alertFeatures.length){
@@ -1017,6 +1143,15 @@ async function addComment(postId){
  if(error){toast("Comment failed: "+error.message);return;}
  toast("Comment added!");
  loadPosts();
+}
+
+/* INSTALLABLE APP: SERVICE WORKER */
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js")
+   .then(()=>console.log("StormScope app support ready."))
+   .catch(error=>console.error("Service worker registration failed:",error));
+ });
 }
 
 /* STARTUP */
