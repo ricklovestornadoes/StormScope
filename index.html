@@ -180,6 +180,12 @@ input[type=range]{padding:0;accent-color:var(--blue)}
 .camera-note{position:absolute;bottom:10px;left:10px;right:10px;text-align:center;background:#061522cc;padding:8px;border-radius:8px;font-size:10px}
 .empty{padding:22px;text-align:center;color:var(--muted);font-size:12px}
 footer{text-align:center;color:#61798d;font-size:10px;padding:20px}
+.journal-description{
+  margin-top:13px;padding:13px;background:var(--surface2);
+  border:1px solid var(--line);border-radius:12px;
+  color:var(--text);font-size:13px;line-height:1.7;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
 @media(min-width:650px){
   .action-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .hero{padding:25px}
@@ -280,6 +286,7 @@ footer{text-align:center;color:#61798d;font-size:10px;padding:20px}
       <span><i style="background:#d83bce"></i>Extreme</span>
     </div>
     <div class="status" id="radarStatus">Connecting to RainViewer…</div>
+    <div class="status">Weather data by <a href="https://www.rainviewer.com/" target="_blank" rel="noopener" style="color:var(--blue)">RainViewer</a>.</div>
   </div>
 
   <div class="card">
@@ -351,16 +358,23 @@ footer{text-align:center;color:#61798d;font-size:10px;padding:20px}
 <section class="screen" id="journal">
   <div class="eyebrow">Personal observations</div>
   <h1>Weather journal</h1>
+  <p class="muted small">Keep a detailed log of weather observations. You can edit entries whenever you need.</p>
   <div class="card">
-    <h2>New observation</h2>
-    <label for="journalTitle">Title</label>
-    <input id="journalTitle" maxlength="80" placeholder="Example: Rain moving through">
-    <label for="journalText">Observation</label>
-    <textarea id="journalText" maxlength="1500" placeholder="Write what you observed from a safe place…"></textarea>
-    <button class="primary" onclick="saveJournal()">Save observation</button>
-    <div class="status">Journal entries are stored on this device in this browser.</div>
+    <h2 id="journalFormHeading">New observation</h2>
+    <label for="journalTitle">Entry title</label>
+    <input id="journalTitle" maxlength="80" placeholder="Example: Freeze watch">
+    <label for="journalText">Description</label>
+    <textarea id="journalText" maxlength="1500" placeholder="Describe what you observed, when it happened, and any relevant details…"></textarea>
+    <div class="button-row">
+      <button class="primary" id="journalSaveButton" onclick="saveJournal()">Save observation</button>
+      <button class="secondary" id="journalCancelButton" onclick="cancelJournalEdit()" style="display:none">Cancel</button>
+    </div>
+    <div class="status" id="journalStatus">Entries are stored on this device in this browser.</div>
   </div>
-  <div id="journalEntries"></div>
+  <div class="card">
+    <h2>Saved observations</h2>
+    <div id="journalEntries"></div>
+  </div>
 </section>
 
 <!-- NETWORK -->
@@ -705,9 +719,9 @@ async function loadRadar() {
 
     const data = await response.json();
     const past = data?.radar?.past || [];
-    const nowcast = data?.radar?.nowcast || [];
+    const host = data?.host || "https://tilecache.rainviewer.com";
 
-    radarFrames = [...past,...nowcast];
+    radarFrames = past.map(frame => ({...frame,host}));
 
     if (!radarFrames.length) throw new Error("No radar frames returned");
 
@@ -731,7 +745,7 @@ function updateRadarLayer() {
   const frame = radarFrames[radarFrameIndex];
   if (!frame || !frame.path) return;
 
-  const tile = `https://tilecache.rainviewer.com${frame.path}/256/{z}/{x}/{y}/2/1_1.png`;
+  const tile = `${frame.host}${frame.path}/256/{z}/{x}/{y}/2/1_1.png`;
 
   const source = map.getSource("stormscope-radar");
 
@@ -764,7 +778,8 @@ function replaceRadarLayer(tile) {
   map.addSource("stormscope-radar",{
     type:"raster",
     tiles:[tile],
-    tileSize:256
+    tileSize:256,
+    maxzoom:7
   });
 
   map.addLayer({
@@ -1084,13 +1099,19 @@ document.addEventListener("visibilitychange",() => {
 --------------------------------- */
 
 const JOURNAL_KEY = "stormscope_weather_journal_v1";
+let editingJournalId = null;
 
 function getJournal() {
   try {
-    return JSON.parse(localStorage.getItem(JOURNAL_KEY) || "[]");
+    const entries = JSON.parse(localStorage.getItem(JOURNAL_KEY) || "[]");
+    return Array.isArray(entries) ? entries : [];
   } catch {
     return [];
   }
+}
+
+function writeJournal(entries) {
+  localStorage.setItem(JOURNAL_KEY,JSON.stringify(entries));
 }
 
 function saveJournal() {
@@ -1098,24 +1119,92 @@ function saveJournal() {
   const body = document.getElementById("journalText").value.trim();
 
   if (!title || !body) {
-    alert("Please enter a title and observation.");
+    setText("journalStatus","Enter both a title and a description.");
     return;
   }
 
   const entries = getJournal();
-  entries.unshift({
-    id:Date.now(),
-    title,
-    body,
-    date:new Date().toLocaleString()
-  });
 
-  localStorage.setItem(JOURNAL_KEY,JSON.stringify(entries));
+  if (editingJournalId !== null) {
+    const index = entries.findIndex(
+      entry => String(entry.id) === String(editingJournalId)
+    );
+
+    if (index < 0) {
+      setText("journalStatus","That entry could not be found.");
+      cancelJournalEdit();
+      return;
+    }
+
+    entries[index] = {
+      ...entries[index],
+      title,
+      body,
+      updatedAt:new Date().toLocaleString()
+    };
+
+    writeJournal(entries);
+    cancelJournalEdit();
+    setText("journalStatus","Your observation has been updated.");
+  } else {
+    entries.unshift({
+      id:Date.now(),
+      title,
+      body,
+      date:new Date().toLocaleString()
+    });
+
+    writeJournal(entries);
+
+    document.getElementById("journalTitle").value = "";
+    document.getElementById("journalText").value = "";
+
+    setText("journalStatus","Observation saved successfully.");
+  }
+
+  loadJournal();
+}
+
+function editJournal(id) {
+  const entry = getJournal().find(
+    item => String(item.id) === String(id)
+  );
+
+  if (!entry) {
+    setText("journalStatus","Could not find that observation.");
+    return;
+  }
+
+  editingJournalId = id;
+
+  document.getElementById("journalTitle").value = entry.title || "";
+  document.getElementById("journalText").value = entry.body || "";
+
+  setText("journalFormHeading","Edit observation");
+  setText("journalSaveButton","Save changes");
+
+  document.getElementById("journalCancelButton").style.display = "inline-block";
+
+  setText("journalStatus","Editing saved observation.");
+
+  document.getElementById("journalTitle").scrollIntoView({
+    behavior:"smooth",
+    block:"center"
+  });
+}
+
+function cancelJournalEdit() {
+  editingJournalId = null;
 
   document.getElementById("journalTitle").value = "";
   document.getElementById("journalText").value = "";
 
-  loadJournal();
+  setText("journalFormHeading","New observation");
+  setText("journalSaveButton","Save observation");
+
+  document.getElementById("journalCancelButton").style.display = "none";
+
+  setText("journalStatus","Ready for a new observation.");
 }
 
 function loadJournal() {
@@ -1123,24 +1212,39 @@ function loadJournal() {
   const container = document.getElementById("journalEntries");
 
   if (!entries.length) {
-    container.innerHTML='<div class="card empty">Your saved observations will appear here.</div>';
+    container.innerHTML =
+      '<div class="empty">No saved observations yet. Create your first entry above.</div>';
     return;
   }
 
   container.innerHTML = entries.map(entry => `
-    <div class="card">
-      <h3>${safeText(entry.title)}</h3>
-      <div class="muted small">${safeText(entry.date)}</div>
-      <p class="small">${safeText(entry.body)}</p>
-      <button class="danger" onclick="deleteJournal(${Number(entry.id)})">Delete entry</button>
-    </div>
+    <article class="card">
+      <div class="eyebrow">Weather observation</div>
+      <h3>${safeText(entry.title || "Untitled observation")}</h3>
+      <div class="muted small">${safeText(entry.date || "Date unavailable")}</div>
+      ${entry.updatedAt ? `<div class="muted small">Last edited: ${safeText(entry.updatedAt)}</div>` : ""}
+      <div class="journal-description">${safeText(entry.body || "No description provided.")}</div>
+      <div class="button-row">
+        <button class="primary" onclick="editJournal('${safeText(entry.id)}')">Edit entry</button>
+        <button class="danger" onclick="deleteJournal('${safeText(entry.id)}')">Delete</button>
+      </div>
+    </article>
   `).join("");
 }
 
 function deleteJournal(id) {
-  const entries = getJournal().filter(entry => entry.id !== id);
-  localStorage.setItem(JOURNAL_KEY,JSON.stringify(entries));
+  const entries = getJournal().filter(
+    entry => String(entry.id) !== String(id)
+  );
+
+  writeJournal(entries);
+
+  if (String(editingJournalId) === String(id)) {
+    cancelJournalEdit();
+  }
+
   loadJournal();
+  setText("journalStatus","Observation deleted.");
 }
 
 /* --------------------------------
